@@ -234,8 +234,10 @@ function updateHeader() {
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   const dark = theme === 'dark';
-  $('#themeBtn').innerHTML = `<span aria-hidden="true">${dark ? '☀️' : '🌙'}</span><span class="theme-label">${dark ? 'Light mode' : 'Dark mode'}</span>`;
-  $('#themeBtn').setAttribute('aria-label', `Switch to ${dark ? 'light' : 'dark'} mode`);
+  const label = `Switch to ${dark ? 'light' : 'dark'} mode`;
+  $('#themeBtn').innerHTML = `<span aria-hidden="true">${dark ? '☀️' : '🌙'}</span>`;
+  $('#themeBtn').setAttribute('aria-label', label);
+  $('#themeBtn').title = label;
   $('meta[name="theme-color"]').content = dark ? '#0f1712' : '#1f6f3f';
 }
 applyTheme(S.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));

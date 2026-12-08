@@ -11,15 +11,20 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="BhojanChain">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=theme-toggle-right">
 </head>
 <body>
   <header class="top">
-    <div class="brand"><span class="logo">🍲</span><div><b>BhojanChain</b><small>Surplus food in Belagavi → people who need it</small></div></div>
+    <div class="brand">
+      <span class="logo">🍲</span>
+      <div class="brand-copy"><b>BhojanChain</b><small>Surplus food in Belagavi → people who need it</small></div>
+    </div>
     <div class="chips">
       <button id="locBtn" class="chip" title="Change location">📍 <span id="locLabel">Set location</span></button>
-      <button id="themeBtn" class="chip theme-toggle" type="button" aria-label="Switch to dark mode"><span aria-hidden="true">🌙</span><span class="theme-label">Dark mode</span></button>
-      <button id="meBtn" class="chip" title="Your profile">👤 <span id="meLabel">Sign up</span></button>
+      <div class="profile-actions">
+        <button id="meBtn" class="chip" title="Your profile">👤 <span id="meLabel">Sign up</span></button>
+        <button id="themeBtn" class="chip theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><span aria-hidden="true">🌙</span></button>
+      </div>
     </div>
   </header>
 
