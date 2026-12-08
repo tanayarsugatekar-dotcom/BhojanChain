@@ -1,7 +1,9 @@
 import os
+import sqlite3
 import sys
 import tempfile
-from datetime import timedelta
+import asyncio
+from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -14,16 +16,38 @@ os.environ["BHOJAN_SEED"] = "0"
 from starlette.testclient import TestClient  # noqa: E402
 
 import shelf_life as sl  # noqa: E402
-from db import parse_ts, utcnow  # noqa: E402
+from algorithms import merge_sort  # noqa: E402
+from db import SCHEMA, connect, init_db, parse_ts, utcnow  # noqa: E402
 from main import app  # noqa: E402
+import main as main_module  # noqa: E402
+from reporting import IST, generate_analytics, generate_daily_report  # noqa: E402
+from routing import NoRoadRoute, optimize_order  # noqa: E402
+
+
+def test_merge_sort_is_stable_and_does_not_mutate_input():
+    items = [("b", 1), ("a", 2), ("b", 3)]
+
+    assert merge_sort([], key=lambda item: item) == []
+    assert merge_sort([1], key=lambda item: item) == [1]
+    assert merge_sort(items, key=lambda item: item[0]) == [
+        ("a", 2), ("b", 1), ("b", 3)
+    ]
+    assert items == [("b", 1), ("a", 2), ("b", 3)]
+
 
 MUMBAI = (15.8535, 74.5030)  # Khade Bazaar, Belagavi (name kept from the earlier tests)
 PUNE = (15.8090, 74.5010)  # Udyambag, about 5 km away
 
 
 @pytest.fixture()
-def client(tmp_path):
+def client(tmp_path, monkeypatch):
     os.environ["BHOJAN_DB"] = str(tmp_path / "test.db")  # fresh database per test
+    monkeypatch.setenv("BHOJAN_UPLOAD_DIR", str(tmp_path / "uploads"))
+    async def verify_test_pin(pincode):
+        if pincode != "590006":
+            from areas import AddressError
+            raise AddressError("Pincode must be a valid PIN code in Belagavi district.")
+    monkeypatch.setattr(main_module, "verify_belagavi_pincode", verify_test_pin)
     with TestClient(app) as c:
         yield c
 
@@ -43,6 +67,24 @@ def reg(client, name, kind, loc=MUMBAI):
 def post_listing(client, oid, h, **kw):
     body = {"item_key": "dal_curry", "quantity": 10, "unit": "plates", **kw}
     return client.post(f"/api/orgs/{oid}/listings", json=body, headers=h)
+
+
+def test_sqlite_data_survives_app_restart(tmp_path, monkeypatch):
+    monkeypatch.setenv("BHOJAN_DB", str(tmp_path / "persistent.db"))
+    profile = _org(phone="+91 9820011234")
+
+    with TestClient(app) as client:
+        created = client.post("/api/orgs", json=profile)
+        assert created.status_code == 201
+
+    with TestClient(app) as client:
+        logged_in = client.post(
+            "/api/login",
+            json={"phone": profile["phone"], "password": profile["password"]},
+        )
+
+    assert logged_in.status_code == 200
+    assert logged_in.json()["id"] == created.json()["id"]
 
 
 def test_catalog_has_cooked_and_raw(client):
@@ -103,6 +145,187 @@ def test_nearby_filter_and_distance_sort(client):
     assert [o["name"] for o in d] == ["Near", "Mid"]
 
 
+def test_route_optimizer_returns_complete_low_cost_order():
+    matrix = [
+        [0, 2, 5, 8],
+        [8, 0, 2, 7],
+        [5, 2, 0, 1],
+        [2, 7, 1, 0],
+    ]
+
+    order, distance = optimize_order(matrix, 0)
+
+    assert order == [0, 1, 2, 3, 0]
+    assert distance == 7
+
+
+def test_ngo_route_plan_uses_saved_locations_and_handles_missing_geometry(client, monkeypatch):
+    ngo, ngo_headers = reg(client, "Route NGO", "NGO")
+    donor_accounts = [
+        reg(client, f"Route donor {index}", "RESTAURANT", loc)
+        for index, loc in enumerate([PUNE, AIRPORT, MUMBAI])
+    ]
+    listings = [
+        post_listing(client, donor_id, headers, quantity=5).json()
+        for donor_id, headers in donor_accounts
+    ]
+    matrix_points = [
+        {"lat": MUMBAI[0], "lng": MUMBAI[1]},
+        {"lat": PUNE[0], "lng": PUNE[1]},
+        {"lat": AIRPORT[0], "lng": AIRPORT[1]},
+        {"lat": MUMBAI[0], "lng": MUMBAI[1]},
+    ]
+
+    async def road_matrix(points):
+        assert points == matrix_points
+        return [
+            [0, 2, 5, 8],
+            [8, 0, 2, 7],
+            [5, 2, 0, 1],
+            [2, 7, 1, 0],
+        ]
+
+    async def unavailable_geometry(points):
+        assert points == [*matrix_points, matrix_points[0]]
+        raise NoRoadRoute("Geometry unavailable.")
+
+    monkeypatch.setattr(main_module, "road_distance_matrix", road_matrix)
+    monkeypatch.setattr(main_module, "road_route", unavailable_geometry)
+    response = client.post(
+        f"/api/orgs/{ngo}/route-plan",
+        json={"listing_ids": [listing["id"] for listing in listings]},
+        headers=ngo_headers,
+    )
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert [stop["id"] for stop in body["stops"]] == [
+        listings[0]["id"], listings[1]["id"], listings[2]["id"],
+    ]
+    assert [stop["order"] for stop in body["stops"]] == [1, 2, 3]
+    assert body["destination"]["id"] == ngo
+    assert body["geometry"] is None
+    assert body["geometry_available"] is False
+    assert body["distance_meters"] == 7
+    assert body["distance_source"] == "OSRM road network"
+    assert body["geometry_message"]
+
+
+def test_route_plan_authorization_selection_validation_and_routing_outage(client, monkeypatch):
+    donor, donor_headers = reg(client, "Not an NGO", "RESTAURANT")
+    receiver, receiver_headers = reg(client, "Route receiver", "NGO")
+    food_donor, food_headers = reg(client, "Food donor", "WEDDING_VENUE")
+    listing = post_listing(client, food_donor, food_headers).json()
+    endpoint = f"/api/orgs/{receiver}/route-plan"
+
+    assert client.post(endpoint, json={"listing_ids": [listing["id"]]}).status_code == 401
+    assert client.post(
+        f"/api/orgs/{donor}/route-plan",
+        json={"listing_ids": [listing["id"]]},
+        headers=donor_headers,
+    ).status_code == 403
+    assert client.post(
+        endpoint, json={"listing_ids": [listing["id"], listing["id"]]},
+        headers=receiver_headers,
+    ).status_code == 422
+    assert client.post(
+        endpoint, json={"listing_ids": ["missing-listing"]},
+        headers=receiver_headers,
+    ).status_code == 409
+
+    async def unavailable_matrix(points):
+        raise main_module.RoutingUnavailable("Routing service unavailable.")
+
+    monkeypatch.setattr(main_module, "road_distance_matrix", unavailable_matrix)
+    response = client.post(
+        endpoint, json={"listing_ids": [listing["id"]]}, headers=receiver_headers,
+    )
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Routing service unavailable."
+
+
+def test_analytics_period_boundaries_and_real_database_aggregation(client):
+    donor, donor_headers = reg(client, "Analytics donor", "WEDDING_VENUE")
+    ngo, ngo_headers = reg(client, "Analytics NGO", "NGO")
+    individual, _ = reg(client, "Analytics individual", "INDIVIDUAL")
+    plates = post_listing(client, donor, donor_headers, quantity=5, unit="plates").json()
+    kilograms = post_listing(client, donor, donor_headers, quantity=5, unit="kg").json()
+    today = datetime.now(IST).date()
+    event_time = datetime.combine(today, time(hour=10), tzinfo=IST).astimezone(timezone.utc).isoformat()
+
+    for listing, quantity in ((plates, 2), (kilograms, 3)):
+        reservation = client.post(
+            f"/api/listings/{listing['id']}/claims",
+            params={"org_id": ngo},
+            json={"quantity": quantity},
+            headers=ngo_headers,
+        ).json()
+        assert client.post(
+            f"/api/orgs/{donor}/claims/{reservation['id']}/pickup", headers=donor_headers,
+        ).status_code == 200
+        assert client.post(
+            f"/api/orgs/{ngo}/claims/{reservation['id']}/complete", headers=ngo_headers,
+        ).status_code == 200
+        with connect() as c:
+            c.execute("UPDATE claims SET completed_at=? WHERE id=?", (event_time, reservation["id"]))
+
+    with connect() as c:
+        c.execute(
+            "UPDATE orgs SET created_at=? WHERE id IN (?,?,?)",
+            (event_time, donor, ngo, individual),
+        )
+        c.execute(
+            "UPDATE listings SET created_at=? WHERE id IN (?,?)",
+            (event_time, plates["id"], kilograms["id"]),
+        )
+
+    analytics = generate_analytics("daily", today)
+    assert analytics["range_start"] == (today - timedelta(days=29)).isoformat()
+    assert analytics["range_end_exclusive"] == (today + timedelta(days=1)).isoformat()
+    assert analytics["summary"]["total_donors"] == 1
+    assert analytics["summary"]["total_ngos"] == 1
+    assert analytics["summary"]["total_listings"] == 2
+    assert analytics["summary"]["completed_reservations"] == 2
+    assert analytics["summary"]["quantity_rescued_by_unit"] == [
+        {"unit": "kg", "quantity": 3.0},
+        {"unit": "plates", "quantity": 2.0},
+    ]
+    today_bucket = next(
+        bucket for bucket in analytics["buckets"] if bucket["period"] == today.isoformat()
+    )
+    assert (today_bucket["new_donors"], today_bucket["new_ngos"]) == (1, 1)
+    assert today_bucket["new_listings"] == 2
+    assert today_bucket["completed_reservations"] == 2
+    assert {row["unit"]: row["quantity_rescued"] for row in analytics["food_distribution"]} == {
+        "kg": 3.0, "plates": 2.0,
+    }
+
+    expected_bucket_counts = {"daily": 30, "weekly": 12, "monthly": 12, "yearly": 5}
+    for period, count in expected_bucket_counts.items():
+        assert len(generate_analytics(period, today)["buckets"]) == count
+    december_2024 = date(2024, 12, 31)
+    year_end_report = generate_analytics("monthly", december_2024)
+    assert year_end_report["range_end_exclusive"] == date(2025, 1, 1).isoformat()
+    assert year_end_report["range_start"] == date(2024, 1, 1).isoformat()
+
+
+def test_admin_analytics_requires_admin_and_validates_query(client, monkeypatch):
+    monkeypatch.setenv("BHOJAN_ADMIN_USERNAME", "analytics-admin")
+    monkeypatch.setenv("BHOJAN_ADMIN_PASSWORD", "admin-secret")
+    assert client.get("/api/admin/analytics").status_code == 401
+
+    login = client.post(
+        "/api/admin/login",
+        json={"username": "analytics-admin", "password": "admin-secret"},
+    )
+    assert login.status_code == 200
+    headers = {"X-Admin-Token": login.json()["token"]}
+    assert client.get("/api/admin/analytics?period=yearly", headers=headers).status_code == 200
+    assert client.get("/api/admin/analytics?period=fortnight", headers=headers).status_code == 422
+    assert client.get("/api/admin/analytics?through=not-a-date", headers=headers).status_code == 422
+    assert client.get("/api/admin/analytics?through=2999-01-01", headers=headers).status_code == 422
+
+
 def test_filters(client):
     oid, h = reg(client, "Mix", "MARKET_VENDOR")
     post_listing(client, oid, h, item_key="leafy_greens", unit="kg")
@@ -124,6 +347,16 @@ def test_reserve_no_overselling_and_cancel_restores(client):
     claim = r.json()
     assert len(claim["code"]) == 4 and claim["status"] == "RESERVED"
     assert claim["donor_phone"]
+    assert claim["lat"] == pytest.approx(MUMBAI[0])
+    assert claim["drop_lat"] == pytest.approx(MUMBAI[0])
+    assert claim["drop_lng"] == pytest.approx(MUMBAI[1])
+    assert claim["drop_address"] == "Shop 5, near market gate, Khade Bazaar / Fort, Belagavi"
+
+    duplicate = client.post(
+        f"/api/listings/{lid}/claims", params={"org_id": ngo},
+        json={"quantity": 1}, headers=hn,
+    )
+    assert duplicate.status_code == 409 and "active reservation" in duplicate.text
 
     over = client.post(f"/api/listings/{lid}/claims", params={"org_id": ngo2}, json={"quantity": 5}, headers=hn2)
     assert over.status_code == 409
@@ -135,6 +368,251 @@ def test_reserve_no_overselling_and_cancel_restores(client):
     assert client.get(f"/api/listings/{lid}").json()["quantity_left"] == 10
     # can't cancel twice
     assert client.post(f"/api/orgs/{ngo}/claims/{claim['id']}/cancel", headers=hn).status_code == 409
+
+
+def test_listing_edit_and_delete(client):
+    donor, headers = reg(client, "CRUD donor", "RESTAURANT")
+    listing = post_listing(client, donor, headers, quantity=5).json()
+    body = {
+        "item_key": listing["item_key"],
+        "title": "Updated curry",
+        "description": "Packed safely",
+        "quantity": 8,
+        "unit": listing["unit"],
+        "price_per_unit": 0,
+        "storage": listing["storage"],
+        "prepared_at": listing["prepared_at"],
+        "is_veg": listing["is_veg"],
+    }
+
+    updated = client.put(
+        f"/api/orgs/{donor}/listings/{listing['id']}",
+        json=body,
+        headers=headers,
+    )
+    assert updated.status_code == 200
+    assert updated.json()["title"] == "Updated curry"
+    assert updated.json()["quantity_left"] == 8
+    assert client.delete(
+        f"/api/orgs/{donor}/listings/{listing['id']}", headers=headers,
+    ).json()["status"] == "deleted"
+    assert client.get(f"/api/listings/{listing['id']}").status_code == 404
+
+
+def test_food_image_upload_validation_serving_and_reservation_display(client):
+    donor, donor_headers = reg(client, "Photo donor", "RESTAURANT")
+    receiver, receiver_headers = reg(client, "Photo receiver", "NGO")
+    image_samples = [
+        ("image/jpeg", b"\xff\xd8\xff\xe0jpeg-data"),
+        ("image/png", b"\x89PNG\r\n\x1a\npng-data"),
+        ("image/webp", b"RIFF\x00\x00\x00\x00WEBPwebp-data"),
+    ]
+    image_ids = []
+    for content_type, content in image_samples:
+        uploaded = client.post(
+            f"/api/orgs/{donor}/food-images",
+            content=content,
+            headers={**donor_headers, "Content-Type": content_type},
+        )
+        assert uploaded.status_code == 201
+        image_id = uploaded.json()["image_id"]
+        image_ids.append(image_id)
+        served = client.get(f"/api/media/{image_id}")
+        assert served.status_code == 200 and served.content == content
+        assert served.headers["content-type"] == content_type
+        assert served.headers["x-content-type-options"] == "nosniff"
+
+    bad_type = client.post(
+        f"/api/orgs/{donor}/food-images", content=b"not an image",
+        headers={**donor_headers, "Content-Type": "image/png"},
+    )
+    assert bad_type.status_code == 415
+    too_large = client.post(
+        f"/api/orgs/{donor}/food-images",
+        content=b"\x89PNG\r\n\x1a\n" + b"x" * (5 * 1024 * 1024),
+        headers={**donor_headers, "Content-Type": "image/png"},
+    )
+    assert too_large.status_code == 413
+    assert client.get("/api/media/missing-image").status_code == 404
+
+    listing = post_listing(client, donor, donor_headers, image_id=image_ids[-1]).json()
+    assert listing["image_id"] == image_ids[-1]
+    claim = client.post(
+        f"/api/listings/{listing['id']}/claims", params={"org_id": receiver},
+        json={"quantity": 1}, headers=receiver_headers,
+    )
+    assert claim.status_code == 201 and claim.json()["image_id"] == image_ids[-1]
+    assert client.get(f"/api/listings/{listing['id']}").json()["image_id"] == image_ids[-1]
+
+
+def test_food_image_upload_requires_donor_auth_and_owner_attachment(client):
+    donor, donor_headers = reg(client, "Upload donor", "RESTAURANT")
+    other, other_headers = reg(client, "Other donor", "RESTAURANT")
+    image = b"\xff\xd8\xffjpeg-data"
+    assert client.post(
+        f"/api/orgs/{donor}/food-images", content=image,
+        headers={"Content-Type": "image/jpeg"},
+    ).status_code == 401
+    uploaded = client.post(
+        f"/api/orgs/{donor}/food-images", content=image,
+        headers={**donor_headers, "Content-Type": "image/jpeg"},
+    ).json()
+    assert post_listing(client, other, other_headers, image_id=uploaded["image_id"]).status_code == 422
+
+
+def test_food_image_replace_remove_and_listing_delete_cleanup(client):
+    donor, headers = reg(client, "Image cleanup donor", "WEDDING_VENUE")
+    image = b"\xff\xd8\xffjpeg-data"
+
+    def upload():
+        response = client.post(
+            f"/api/orgs/{donor}/food-images",
+            content=image,
+            headers={**headers, "Content-Type": "image/jpeg"},
+        )
+        assert response.status_code == 201
+        return response.json()["image_id"]
+
+    first_image = upload()
+    listing = post_listing(client, donor, headers, image_id=first_image).json()
+    second_image = upload()
+    edit_url = f"/api/orgs/{donor}/listings/{listing['id']}"
+    edit = {"item_key": "dal_curry", "quantity": 10, "unit": "plates"}
+
+    replaced = client.put(edit_url, json={**edit, "image_id": second_image}, headers=headers)
+    assert replaced.status_code == 200 and replaced.json()["image_id"] == second_image
+    assert client.get(f"/api/media/{first_image}").status_code == 404
+    assert client.get(f"/api/media/{second_image}").status_code == 200
+
+    removed = client.put(edit_url, json={**edit, "image_id": None}, headers=headers)
+    assert removed.status_code == 200 and removed.json()["image_id"] is None
+    assert client.get(f"/api/media/{second_image}").status_code == 404
+
+    third_image = upload()
+    assert client.put(
+        edit_url, json={**edit, "image_id": third_image}, headers=headers,
+    ).status_code == 200
+    deleted = client.delete(edit_url, headers=headers)
+    assert deleted.status_code == 200
+    assert client.get(f"/api/media/{third_image}").status_code == 404
+
+
+def test_profile_location_update_persists_and_updates_listings_and_reservation_maps(client):
+    donor, donor_headers = reg(client, "Profile donor", "RESTAURANT")
+    receiver, receiver_headers = reg(client, "Profile receiver", "NGO")
+    listing = post_listing(client, donor, donor_headers).json()
+    claim = client.post(
+        f"/api/listings/{listing['id']}/claims", params={"org_id": receiver},
+        json={"quantity": 1}, headers=receiver_headers,
+    ).json()
+    body = {
+        "area": "Tilakwadi",
+        "address": "Updated Main Road",
+        "pincode": "590006",
+        "lat": 15.839,
+        "lng": 74.513,
+    }
+    updated = client.put(
+        f"/api/orgs/{donor}/profile", json=body, headers=donor_headers,
+    )
+    assert updated.status_code == 200
+    assert updated.json()["area"] == "Tilakwadi"
+    assert updated.json()["pincode"] == "590006"
+    assert updated.json()["address"] == "Updated Main Road, Tilakwadi, Belagavi 590006"
+    fresh_listing = client.get(f"/api/listings/{listing['id']}").json()
+    assert fresh_listing["lat"] == pytest.approx(15.839)
+    assert fresh_listing["lng"] == pytest.approx(74.513)
+    updated_claim = client.get(
+        f"/api/orgs/{receiver}/claims", headers=receiver_headers,
+    ).json()[0]
+    assert updated_claim["id"] == claim["id"]
+    assert updated_claim["pickup_address"] == updated.json()["address"]
+    assert updated_claim["lat"] == pytest.approx(15.839)
+    with connect() as c:
+        row = c.execute("SELECT area_name,pincode FROM orgs WHERE id=?", (donor,)).fetchone()
+    assert tuple(row) == ("Tilakwadi", "590006")
+
+
+def test_profile_location_update_validates_role_auth_pin_and_coordinates(client):
+    donor, donor_headers = reg(client, "Profile checks", "RESTAURANT")
+    endpoint = f"/api/orgs/{donor}/profile"
+    base = {
+        "area": "Tilakwadi", "address": "New Market Road", "pincode": None,
+        "lat": 15.839, "lng": 74.513,
+    }
+    assert client.put(endpoint, json=base).status_code == 401
+    assert client.put(endpoint, json={**base, "pincode": "59000"}, headers=donor_headers).status_code == 422
+    assert client.put(endpoint, json={**base, "pincode": "590001"}, headers=donor_headers).status_code == 422
+    assert client.put(endpoint, json={**base, "lat": 19.07, "lng": 72.87}, headers=donor_headers).status_code == 422
+
+
+def test_listing_edit_preserves_reserved_quantity_and_history(client):
+    donor, donor_headers = reg(client, "Edit donor", "RESTAURANT")
+    receiver, receiver_headers = reg(client, "Edit receiver", "NGO")
+    listing = post_listing(client, donor, donor_headers, quantity=10).json()
+    reservation = client.post(
+        f"/api/listings/{listing['id']}/claims", params={"org_id": receiver},
+        json={"quantity": 4}, headers=receiver_headers,
+    ).json()
+    body = {
+        "item_key": listing["item_key"],
+        "title": "Edited donation",
+        "description": "",
+        "quantity": 3,
+        "unit": listing["unit"],
+        "price_per_unit": 0,
+        "storage": listing["storage"],
+        "prepared_at": listing["prepared_at"],
+    }
+    url = f"/api/orgs/{donor}/listings/{listing['id']}"
+    assert client.put(url, json=body, headers=donor_headers).status_code == 409
+    body["quantity"] = 12
+    body["unit"] = "pieces"
+    assert client.put(url, json=body, headers=donor_headers).status_code == 409
+    body["unit"] = listing["unit"]
+    body["storage"] = "COLD" if listing["storage"] == "ROOM" else "ROOM"
+    assert client.put(url, json=body, headers=donor_headers).status_code == 409
+    body["storage"] = listing["storage"]
+    updated = client.put(url, json=body, headers=donor_headers)
+    assert updated.status_code == 200 and updated.json()["quantity_left"] == 8
+    deleted = client.delete(url, headers=donor_headers)
+    assert deleted.status_code == 409
+    assert client.get(f"/api/orgs/{receiver}/claims", headers=receiver_headers).json()[0]["id"] == reservation["id"]
+
+
+def test_reservation_confirmation_pickup_completion_and_cancellation(client):
+    donor, donor_headers = reg(client, "Workflow donor", "RESTAURANT")
+    receiver, receiver_headers = reg(client, "Workflow receiver", "NGO")
+    listing = post_listing(client, donor, donor_headers, quantity=5).json()
+    reserved = client.post(
+        f"/api/listings/{listing['id']}/claims", params={"org_id": receiver},
+        json={"quantity": 2}, headers=receiver_headers,
+    ).json()
+    donor_claim_url = f"/api/orgs/{donor}/claims/{reserved['id']}"
+    receiver_claim_url = f"/api/orgs/{receiver}/claims/{reserved['id']}"
+    assert client.post(f"{donor_claim_url}/confirm", headers=receiver_headers).status_code == 401
+    confirmed = client.post(f"{donor_claim_url}/confirm", headers=donor_headers)
+    assert confirmed.status_code == 200 and confirmed.json()["status"] == "CONFIRMED"
+    duplicate = client.post(
+        f"/api/listings/{listing['id']}/claims", params={"org_id": receiver},
+        json={"quantity": 1}, headers=receiver_headers,
+    )
+    assert duplicate.status_code == 409
+    assert client.post(f"{receiver_claim_url}/cancel", headers=receiver_headers).json()["status"] == "CANCELLED"
+    assert client.get(f"/api/listings/{listing['id']}").json()["quantity_left"] == 5
+
+    second = client.post(
+        f"/api/listings/{listing['id']}/claims", params={"org_id": receiver},
+        json={"quantity": 1}, headers=receiver_headers,
+    ).json()
+    second_donor_url = f"/api/orgs/{donor}/claims/{second['id']}"
+    second_receiver_url = f"/api/orgs/{receiver}/claims/{second['id']}"
+    assert client.post(f"{second_donor_url}/confirm", headers=donor_headers).status_code == 200
+    assert client.post(f"{second_donor_url}/pickup", headers=donor_headers).json()["status"] == "PICKED_UP"
+    assert client.post(f"{second_donor_url}/complete", headers=donor_headers).status_code == 403
+    completed = client.post(f"{second_receiver_url}/complete", headers=receiver_headers)
+    assert completed.status_code == 200 and completed.json()["status"] == "COMPLETED"
+    assert client.post(f"{second_receiver_url}/cancel", headers=receiver_headers).status_code == 409
 
 
 def test_pickup_permissions_and_sold_out_hides_listing(client):
@@ -202,6 +680,52 @@ def test_address_is_composed_and_geocoded_from_area(client):
     assert abs(d["lat"] - 15.8390) < 1e-6
 
 
+def test_phone_normalization_rejects_malformed_input():
+    from auth import normalize_indian_phone
+
+    assert normalize_indian_phone("+91 98200-11223") == "9820011223"
+    assert normalize_indian_phone("09820011223") == "9820011223"
+    for phone in ("abc9820011223", "98200112234", "+91-abc9820011223", "5123456789"):
+        with pytest.raises(ValueError):
+            normalize_indian_phone(phone)
+
+
+def test_malformed_phone_is_rejected_by_signup_and_login(client):
+    assert client.post("/api/orgs", json=_org(phone="x9820011223")).status_code == 422
+    assert client.post("/api/login", json={"phone": "9820011223abc", "password": "secret1"}).status_code == 422
+
+
+def test_pincode_lookup_outage_fails_clearly(client, monkeypatch):
+    from areas import AddressVerificationUnavailable
+
+    async def unavailable(pincode):
+        raise AddressVerificationUnavailable("PIN verification is temporarily unavailable.")
+
+    monkeypatch.setattr(main_module, "verify_belagavi_pincode", unavailable)
+    response = client.post("/api/orgs", json=_org(pincode="590006"))
+    assert response.status_code == 503
+    assert "temporarily unavailable" in response.text
+
+
+def test_pincode_must_be_verified_in_belagavi(monkeypatch):
+    import areas
+
+    def response_for(pin):
+        return [{
+            "Status": "Success",
+            "PostOffice": [{
+                "Pincode": pin,
+                "District": "Belgaum" if pin == "590006" else "Dharwad",
+                "State": "Karnataka",
+            }],
+        }]
+
+    monkeypatch.setattr(areas, "_lookup_pincode", response_for)
+    asyncio.run(areas.verify_belagavi_pincode("590006"))
+    with pytest.raises(areas.AddressError, match="Belagavi district"):
+        asyncio.run(areas.verify_belagavi_pincode("591999"))
+
+
 @pytest.mark.parametrize("patch,msg", [
     ({"area": "Mumbai"}, "area"),
     ({"area": "Tilakwadi", "address": "x"}, "street"),
@@ -260,24 +784,167 @@ def test_unknown_phone_and_short_password(client):
     assert client.post("/api/orgs", json=_org(phone="12345678")).status_code == 422
 
 
-def test_valid_phone_and_dev_otp_signup_and_login(client, monkeypatch):
-    monkeypatch.setenv("BHOJAN_OTP_REQUIRED", "1")
-    monkeypatch.setenv("BHOJAN_OTP_DEV", "1")
-
-    bad = client.post("/api/otp/request", json={"phone": "1234567890", "purpose": "signup"})
-    assert bad.status_code == 422
-
-    sent = client.post("/api/otp/request", json={"phone": "+91 9820011223", "purpose": "signup"})
-    assert sent.status_code == 200
-    code = sent.json()["dev_otp"]
-    registered = client.post("/api/orgs", json=_org(otp=code))
+def test_password_only_signup_and_login(client):
+    registered = client.post("/api/orgs", json=_org())
     assert registered.status_code == 201
-
-    login_sent = client.post("/api/otp/request", json={"phone": "9820011223", "purpose": "login"})
-    login_code = login_sent.json()["dev_otp"]
-    logged_in = client.post("/api/login", json={"phone": "9820011223", "otp": login_code})
+    logged_in = client.post("/api/login", json={"phone": "9820011223", "password": "secret1"})
     assert logged_in.status_code == 200
     assert logged_in.json()["id"] == registered.json()["id"]
+    assert client.post("/api/login", json={"phone": "9820011223", "password": "wrong-pass"}).status_code == 401
+
+
+def test_admin_password_reset_and_user_password_change(client, monkeypatch):
+    account = client.post("/api/orgs", json=_org()).json()
+    monkeypatch.setenv("BHOJAN_ADMIN_USERNAME", "admin")
+    monkeypatch.setenv("BHOJAN_ADMIN_PASSWORD", "admin-secret")
+    admin = client.post("/api/admin/login", json={"username": "admin", "password": "admin-secret"}).json()
+    admin_headers = {"X-Admin-Token": admin["token"]}
+
+    reset = client.post(f"/api/admin/accounts/{account['id']}/password-reset", headers=admin_headers)
+    assert reset.status_code == 200
+    temporary_password = reset.json()["temporary_password"]
+    assert len(temporary_password) >= 20
+    assert client.post("/api/login", json={"phone": account["phone"], "password": "secret1"}).status_code == 401
+    assert client.get(
+        f"/api/orgs/{account['id']}/claims", headers={"X-Org-Token": account["token"]},
+    ).status_code == 401
+
+    signed_in = client.post(
+        "/api/login", json={"phone": account["phone"], "password": temporary_password},
+    )
+    assert signed_in.status_code == 200 and signed_in.json()["must_change_password"] is True
+    token = signed_in.json()["token"]
+    assert client.get(
+        f"/api/orgs/{account['id']}/claims", headers={"X-Org-Token": token},
+    ).status_code == 403
+    changed = client.post(
+        f"/api/orgs/{account['id']}/password",
+        json={"current_password": temporary_password, "new_password": "updated-password-123"},
+        headers={"X-Org-Token": token},
+    )
+    assert changed.status_code == 200
+    assert client.get(
+        f"/api/orgs/{account['id']}/claims", headers={"X-Org-Token": token},
+    ).status_code == 401
+    assert client.get(
+        f"/api/orgs/{account['id']}/claims",
+        headers={"X-Org-Token": changed.json()["token"]},
+    ).status_code == 200
+    assert client.post(
+        "/api/login", json={"phone": account["phone"], "password": "updated-password-123"},
+    ).json()["must_change_password"] is False
+
+
+def test_admin_daily_reports_include_pickup_and_cancel_events(client, monkeypatch):
+    donor_id, donor_headers = reg(client, "Report donor", "WEDDING_VENUE")
+    receiver_id, receiver_headers = reg(client, "Report receiver", "NGO")
+    listing = post_listing(client, donor_id, donor_headers, quantity=10).json()
+    report_date = datetime.now(IST).date()
+
+    first = client.post(
+        f"/api/listings/{listing['id']}/claims", params={"org_id": receiver_id},
+        json={"quantity": 1}, headers=receiver_headers,
+    ).json()
+    picked_up = client.post(
+        f"/api/orgs/{donor_id}/claims/{first['id']}/pickup", headers=donor_headers,
+    )
+    assert picked_up.status_code == 200
+
+    second = client.post(
+        f"/api/listings/{listing['id']}/claims", params={"org_id": receiver_id},
+        json={"quantity": 1}, headers=receiver_headers,
+    ).json()
+    cancelled = client.post(
+        f"/api/orgs/{receiver_id}/claims/{second['id']}/cancel", headers=receiver_headers,
+    )
+    assert cancelled.status_code == 200
+
+    report = generate_daily_report(report_date)
+    assert report["new_accounts"] == 2
+    assert report["new_listings"] == 1
+    assert report["reservations"] == 2
+    assert report["picked_up"] == 1
+    assert report["cancelled"] == 1
+    regenerated = generate_daily_report(report_date)
+    assert {**regenerated, "generated_at": report["generated_at"]} == report
+
+    monkeypatch.setenv("BHOJAN_ADMIN_USERNAME", "admin")
+    monkeypatch.setenv("BHOJAN_ADMIN_PASSWORD", "admin-secret")
+    assert client.get("/api/admin/reports").status_code == 401
+    login = client.post("/api/admin/login", json={"username": "admin", "password": "admin-secret"})
+    headers = {"X-Admin-Token": login.json()["token"]}
+    reports = client.get("/api/admin/reports", headers=headers).json()
+    by_date = {item["report_date"]: item for item in reports}
+    assert by_date[report_date.isoformat()]["picked_up"] == 1
+    assert by_date[report_date.isoformat()]["cancelled"] == 1
+
+
+def test_init_db_migrates_existing_database_for_reports_and_removes_otp_table(tmp_path, monkeypatch):
+    database = tmp_path / "legacy.db"
+    monkeypatch.setenv("BHOJAN_DB", str(database))
+    legacy_schema = SCHEMA.replace(
+        "    must_change_password INTEGER NOT NULL DEFAULT 0 CHECK (must_change_password IN (0,1)),\n",
+        "",
+    ).replace(
+        "    area_name  TEXT NOT NULL DEFAULT '',\n",
+        "",
+    ).replace(
+        "    pincode    TEXT NOT NULL DEFAULT '',\n",
+        "",
+    ).replace(
+        "CHECK (status IN ('RESERVED','CONFIRMED','PICKED_UP','COMPLETED','CANCELLED'))",
+        "CHECK (status IN ('RESERVED','PICKED_UP','CANCELLED'))",
+    ).replace(
+        "    created_at  TEXT NOT NULL,\n    picked_up_at TEXT,\n    cancelled_at TEXT,\n    completed_at TEXT\n",
+        "    created_at  TEXT NOT NULL\n",
+    )
+    assert "picked_up_at TEXT" not in legacy_schema
+    with sqlite3.connect(database) as c:
+        c.executescript(legacy_schema)
+        c.execute(
+            "INSERT INTO orgs (id,token,name,kind,phone,address,lat,lng,created_at,pw_hash,phone_key) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+            ("legacy-org", "legacy-token", "Legacy", "WEDDING_VENUE", "9820011223",
+             "Legacy address", 15.839, 74.513, utcnow().isoformat(), "legacy-hash", "9820011223"),
+        )
+        c.execute(
+            "INSERT INTO listings VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            ("legacy-listing", "legacy-org", "dal_curry", "Dal", "", 4, 3, "plates", 0, None,
+             1, "ROOM", utcnow().isoformat(), (utcnow() + timedelta(hours=4)).isoformat(),
+             "Legacy address", 15.839, 74.513, "ACTIVE", utcnow().isoformat()),
+        )
+        c.execute(
+            "INSERT INTO claims (id,listing_id,org_id,quantity,total_price,code,status,created_at) "
+            "VALUES (?,?,?,?,?,?,?,?)",
+            ("legacy-claim", "legacy-listing", "legacy-org", 1, 0, "1234", "RESERVED", utcnow().isoformat()),
+        )
+        c.execute("CREATE TABLE otp_requests (phone_key TEXT PRIMARY KEY, code_hash TEXT NOT NULL)")
+        c.execute("DROP TABLE food_images")
+
+    init_db()
+
+    with connect() as c:
+        claim_columns = {row["name"] for row in c.execute("PRAGMA table_info(claims)")}
+        claim_schema = c.execute(
+            "SELECT sql FROM sqlite_master WHERE type='table' AND name='claims'"
+        ).fetchone()["sql"]
+        legacy_claim = c.execute("SELECT id, status FROM claims WHERE id='legacy-claim'").fetchone()
+        report_columns = {row["name"] for row in c.execute("PRAGMA table_info(daily_reports)")}
+        org_columns = {row["name"] for row in c.execute("PRAGMA table_info(orgs)")}
+        old_otp_table = c.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='otp_requests'"
+        ).fetchone()
+        food_image_table = c.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='food_images'"
+        ).fetchone()
+    assert {"picked_up_at", "cancelled_at", "completed_at"} <= claim_columns
+    assert "'CONFIRMED'" in claim_schema and "'COMPLETED'" in claim_schema
+    assert tuple(legacy_claim) == ("legacy-claim", "RESERVED")
+    assert "must_change_password" in org_columns
+    assert {"area_name", "pincode"} <= org_columns
+    assert food_image_table
+    assert {"report_date", "picked_up", "cancelled"} <= report_columns
+    assert old_otp_table is None
 
 
 def test_admin_can_list_and_delete_account(client, monkeypatch):
@@ -297,6 +964,18 @@ def test_admin_can_list_and_delete_account(client, monkeypatch):
     assert deleted.status_code == 200
     assert deleted.json()["status"] == "deleted"
     assert client.get("/api/admin/accounts", headers=headers).json() == []
+
+
+def test_admin_login_is_rate_limited(client, monkeypatch):
+    from auth import clear_failures
+
+    monkeypatch.setenv("BHOJAN_ADMIN_USERNAME", "throttle-admin")
+    monkeypatch.setenv("BHOJAN_ADMIN_PASSWORD", "admin-secret")
+    bad = {"username": "throttle-admin", "password": "wrong"}
+    for _ in range(8):
+        assert client.post("/api/admin/login", json=bad).status_code == 401
+    assert client.post("/api/admin/login", json=bad).status_code == 429
+    clear_failures("admin:testclient:throttle-admin")
 
 
 def test_passwords_are_not_stored_plain(client):

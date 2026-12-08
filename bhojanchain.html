@@ -110,6 +110,7 @@ body{padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,e
     </div>
   </header>
 
+  
   <nav class="tabs" id="tabs" role="tablist">
     <button data-tab="find" class="on">🔎 Find food</button>
     <button data-tab="share">➕ Share food</button>
@@ -131,6 +132,25 @@ body{padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,e
   if (window.BHOJAN_API) return; // a real server address is set: talk to it instead of this in-browser demo
   const D = {"areas": {"city": "Belagavi", "also_called": "Belgaum", "note": "Area centres are approximate (about 1 km). Users can paste an exact pin from a map.", "bbox": {"lat": [15.7, 16.0], "lng": [74.35, 74.7]}, "max_pin_distance_km": 6, "areas": [{"name": "Khade Bazaar / Fort", "lat": 15.8535, "lng": 74.503}, {"name": "Kapileshwar Road", "lat": 15.844, "lng": 74.504}, {"name": "Camp", "lat": 15.864, "lng": 74.518}, {"name": "Ashok Nagar", "lat": 15.856, "lng": 74.516}, {"name": "Tilakwadi", "lat": 15.839, "lng": 74.513}, {"name": "Hindwadi", "lat": 15.83, "lng": 74.52}, {"name": "Shahapur", "lat": 15.833, "lng": 74.496, "aliases": ["Shahpur", "Shahapura"]}, {"name": "Khasbag", "lat": 15.8385, "lng": 74.499, "aliases": ["Khasbagh", "Khas Bag"]}, {"name": "Vadgaon", "lat": 15.824, "lng": 74.488}, {"name": "Angol", "lat": 15.82, "lng": 74.506}, {"name": "Udyambag", "lat": 15.809, "lng": 74.501}, {"name": "Khanapur Road", "lat": 15.846, "lng": 74.485}, {"name": "Sadashiv Nagar", "lat": 15.87, "lng": 74.51}, {"name": "Mahantesh Nagar", "lat": 15.878, "lng": 74.523}, {"name": "Bauxite Road", "lat": 15.872, "lng": 74.523}, {"name": "Gandhinagar", "lat": 15.859, "lng": 74.533}, {"name": "Nehru Nagar", "lat": 15.879, "lng": 74.533}, {"name": "Rani Chennamma Nagar", "lat": 15.883, "lng": 74.513}, {"name": "Ramtirth Nagar", "lat": 15.883, "lng": 74.502}, {"name": "Ganeshpur", "lat": 15.87, "lng": 74.49}, {"name": "Hindalga", "lat": 15.886, "lng": 74.478}, {"name": "Kangrali", "lat": 15.794, "lng": 74.5}, {"name": "Kanbargi", "lat": 15.806, "lng": 74.542}, {"name": "Peeranwadi", "lat": 15.873, "lng": 74.541}, {"name": "Sambra (Airport Road)", "lat": 15.8593, "lng": 74.6183}]}, "catalog": {"items": [{"key": "cooked_rice", "label": "Cooked rice / biryani / pulao", "group": "COOKED", "emoji": "\ud83c\udf5a", "room_h": 4, "cold_h": 24, "default_unit": "plates", "veg": true, "note": "Reheat until steaming hot before serving."}, {"key": "dal_curry", "label": "Dal / curry / sabzi", "group": "COOKED", "emoji": "\ud83c\udf5b", "room_h": 4, "cold_h": 36, "default_unit": "plates", "veg": true, "note": ""}, {"key": "roti", "label": "Roti / chapati / paratha / puri", "group": "COOKED", "emoji": "\ud83e\uded3", "room_h": 8, "cold_h": 48, "default_unit": "pieces", "veg": true, "note": ""}, {"key": "fried_snacks", "label": "Fried snacks (samosa, pakora)", "group": "COOKED", "emoji": "\ud83e\udd5f", "room_h": 6, "cold_h": 24, "default_unit": "pieces", "veg": true, "note": ""}, {"key": "milk_sweets", "label": "Milk sweets (rasgulla, barfi, kheer)", "group": "COOKED", "emoji": "\ud83c\udf6e", "room_h": 6, "cold_h": 48, "default_unit": "kg", "veg": true, "note": ""}, {"key": "dry_sweets", "label": "Dry sweets (laddu, mysore pak)", "group": "COOKED", "emoji": "\ud83c\udf6c", "room_h": 48, "cold_h": 168, "default_unit": "kg", "veg": true, "note": ""}, {"key": "non_veg_cooked", "label": "Cooked chicken / mutton / fish", "group": "COOKED", "emoji": "\ud83c\udf57", "room_h": 2, "cold_h": 36, "default_unit": "plates", "veg": false, "note": "High-risk: keep hot (>60 C) or refrigerate quickly."}, {"key": "salad_raita", "label": "Salad / raita / chutney", "group": "COOKED", "emoji": "\ud83e\udd57", "room_h": 2, "cold_h": 24, "default_unit": "kg", "veg": true, "note": ""}, {"key": "buffet_mixed", "label": "Mixed wedding buffet leftovers", "group": "COOKED", "emoji": "\ud83c\udf7d\ufe0f", "room_h": 3, "cold_h": 24, "default_unit": "plates", "veg": true, "note": "Use the shortest-life dish in the mix."}, {"key": "leafy_greens", "label": "Leafy greens (palak, methi, coriander)", "group": "RAW", "emoji": "\ud83e\udd6c", "room_h": 12, "cold_h": 72, "default_unit": "kg", "veg": true, "note": ""}, {"key": "tomato", "label": "Tomatoes", "group": "RAW", "emoji": "\ud83c\udf45", "room_h": 96, "cold_h": 168, "default_unit": "kg", "veg": true, "note": ""}, {"key": "onion_potato", "label": "Onions / potatoes", "group": "RAW", "emoji": "\ud83e\uddc5", "room_h": 336, "cold_h": 720, "default_unit": "kg", "veg": true, "note": ""}, {"key": "veg_other", "label": "Other vegetables (beans, gourds, cauliflower)", "group": "RAW", "emoji": "\ud83e\udd66", "room_h": 48, "cold_h": 120, "default_unit": "kg", "veg": true, "note": ""}, {"key": "fruit_soft", "label": "Soft fruit (banana, papaya, mango, berries)", "group": "RAW", "emoji": "\ud83c\udf4c", "room_h": 48, "cold_h": 96, "default_unit": "kg", "veg": true, "note": ""}, {"key": "fruit_hard", "label": "Hard fruit (apple, orange, pomegranate)", "group": "RAW", "emoji": "\ud83c\udf4e", "room_h": 168, "cold_h": 504, "default_unit": "kg", "veg": true, "note": ""}, {"key": "milk", "label": "Milk (pasteurised)", "group": "RAW", "emoji": "\ud83e\udd5b", "room_h": 2, "cold_h": 48, "default_unit": "litres", "veg": true, "note": ""}, {"key": "curd", "label": "Curd / yogurt", "group": "RAW", "emoji": "\ud83e\udd63", "room_h": 6, "cold_h": 120, "default_unit": "kg", "veg": true, "note": ""}, {"key": "paneer", "label": "Paneer", "group": "RAW", "emoji": "\ud83e\uddc0", "room_h": 4, "cold_h": 120, "default_unit": "kg", "veg": true, "note": ""}, {"key": "bread_bakery", "label": "Bread / pav / bakery items", "group": "RAW", "emoji": "\ud83c\udf5e", "room_h": 72, "cold_h": 168, "default_unit": "pieces", "veg": true, "note": ""}, {"key": "eggs", "label": "Eggs", "group": "RAW", "emoji": "\ud83e\udd5a", "room_h": 48, "cold_h": 504, "default_unit": "pieces", "veg": false, "note": ""}, {"key": "raw_meat_fish", "label": "Raw chicken / meat / fish", "group": "RAW", "emoji": "\ud83e\udd69", "room_h": 2, "cold_h": 36, "default_unit": "kg", "veg": false, "note": "Must stay refrigerated; do not list if it has been out for > 2 hours."}, {"key": "dry_grains", "label": "Dry grains, pulses, flour", "group": "RAW", "emoji": "\ud83c\udf3e", "room_h": 2160, "cold_h": 4320, "default_unit": "kg", "veg": true, "note": ""}], "units": ["kg", "litres", "plates", "pieces"], "storage_modes": ["ROOM", "COLD"]}, "orgs": [["org-demo-v1", "Khade Bazaar Sabzi Stall 14 (demo)", "MARKET_VENDOR", "+91 90000 00001", "Stall 14, Khade Bazaar / Fort, Belagavi 590002", 15.8535, 74.503], ["org-demo-v2", "Kapileshwar Road Fruit Traders (demo)", "MARKET_VENDOR", "+91 90000 00002", "Near Kapileshwar Temple, Kapileshwar Road, Belagavi 590001", 15.844, 74.504], ["org-demo-v3", "Shubh Mangal Karyalaya (demo)", "WEDDING_VENUE", "+91 90000 00003", "Main Road, Tilakwadi, Belagavi 590006", 15.839, 74.513], ["org-demo-v4", "Vijay Lawns & Banquet (demo)", "WEDDING_VENUE", "+91 90000 00004", "Congress Road, Camp, Belagavi 590001", 15.864, 74.518], ["org-demo-v5", "Udyambag Dhaba (demo)", "RESTAURANT", "+91 90000 00005", "Industrial Estate Road, Udyambag, Belagavi 590008", 15.809, 74.501], ["org-demo-n1", "Annadaan Seva Trust (demo)", "NGO", "+91 90000 00011", "Near Bus Stop, Shahapur, Belagavi 590003", 15.833, 74.496], ["org-demo-n2", "Roti Bank Belagavi (demo)", "NGO", "+91 90000 00012", "Mahantesh Nagar, Belagavi 590016", 15.878, 74.523], ["org-demo-n3", "Umeed Child Care Centre (demo)", "NGO", "+91 90000 00013", "Sadashiv Nagar, Belagavi 590019", 15.87, 74.51]], "listings": [["org-demo-v1", "leafy_greens", "Palak & methi bundles", 18.5, "kg", 0, 40, "ROOM", 6, "Fresh this morning, a bit wilted but fine for cooking."], ["org-demo-v1", "tomato", "Ripe tomatoes", 25, "kg", 8, 30, "ROOM", 30, "Soft, best for gravies and chutney."], ["org-demo-v2", "fruit_soft", "Bananas & papaya", 40, "kg", 0, 50, "ROOM", 40, "Over-ripe, great for shakes and sheera."], ["org-demo-v3", "buffet_mixed", "Wedding dinner leftovers (veg)", 120, "plates", 0, null, "ROOM", 1.2, "Rice, sambar, palya, chapati, sweet. Packed hot in foil boxes."], ["org-demo-v3", "milk_sweets", "Payasa & Mysore pak", 15, "kg", 0, null, "COLD", 2, "Kept in cold room since service."], ["org-demo-v4", "cooked_rice", "Veg pulao", 60, "plates", 15, 120, "ROOM", 2.5, "Hot-held; pick up within the hour."], ["org-demo-v5", "roti", "Jolada rotti", 150, "pieces", 0, 10, "ROOM", 1, "Packed in clean paper."], ["org-demo-v5", "dal_curry", "Dal fry", 35, "plates", 10, 90, "ROOM", 2, "Cooked at lunch service."]], "items": {"cooked_rice": {"label": "Cooked rice / biryani / pulao", "emoji": "\ud83c\udf5a", "group": "COOKED", "veg": true, "room_h": 4, "cold_h": 24}, "dal_curry": {"label": "Dal / curry / sabzi", "emoji": "\ud83c\udf5b", "group": "COOKED", "veg": true, "room_h": 4, "cold_h": 36}, "roti": {"label": "Roti / chapati / paratha / puri", "emoji": "\ud83e\uded3", "group": "COOKED", "veg": true, "room_h": 8, "cold_h": 48}, "fried_snacks": {"label": "Fried snacks (samosa, pakora)", "emoji": "\ud83e\udd5f", "group": "COOKED", "veg": true, "room_h": 6, "cold_h": 24}, "milk_sweets": {"label": "Milk sweets (rasgulla, barfi, kheer)", "emoji": "\ud83c\udf6e", "group": "COOKED", "veg": true, "room_h": 6, "cold_h": 48}, "dry_sweets": {"label": "Dry sweets (laddu, mysore pak)", "emoji": "\ud83c\udf6c", "group": "COOKED", "veg": true, "room_h": 48, "cold_h": 168}, "non_veg_cooked": {"label": "Cooked chicken / mutton / fish", "emoji": "\ud83c\udf57", "group": "COOKED", "veg": false, "room_h": 2, "cold_h": 36}, "salad_raita": {"label": "Salad / raita / chutney", "emoji": "\ud83e\udd57", "group": "COOKED", "veg": true, "room_h": 2, "cold_h": 24}, "buffet_mixed": {"label": "Mixed wedding buffet leftovers", "emoji": "\ud83c\udf7d\ufe0f", "group": "COOKED", "veg": true, "room_h": 3, "cold_h": 24}, "leafy_greens": {"label": "Leafy greens (palak, methi, coriander)", "emoji": "\ud83e\udd6c", "group": "RAW", "veg": true, "room_h": 12, "cold_h": 72}, "tomato": {"label": "Tomatoes", "emoji": "\ud83c\udf45", "group": "RAW", "veg": true, "room_h": 96, "cold_h": 168}, "onion_potato": {"label": "Onions / potatoes", "emoji": "\ud83e\uddc5", "group": "RAW", "veg": true, "room_h": 336, "cold_h": 720}, "veg_other": {"label": "Other vegetables (beans, gourds, cauliflower)", "emoji": "\ud83e\udd66", "group": "RAW", "veg": true, "room_h": 48, "cold_h": 120}, "fruit_soft": {"label": "Soft fruit (banana, papaya, mango, berries)", "emoji": "\ud83c\udf4c", "group": "RAW", "veg": true, "room_h": 48, "cold_h": 96}, "fruit_hard": {"label": "Hard fruit (apple, orange, pomegranate)", "emoji": "\ud83c\udf4e", "group": "RAW", "veg": true, "room_h": 168, "cold_h": 504}, "milk": {"label": "Milk (pasteurised)", "emoji": "\ud83e\udd5b", "group": "RAW", "veg": true, "room_h": 2, "cold_h": 48}, "curd": {"label": "Curd / yogurt", "emoji": "\ud83e\udd63", "group": "RAW", "veg": true, "room_h": 6, "cold_h": 120}, "paneer": {"label": "Paneer", "emoji": "\ud83e\uddc0", "group": "RAW", "veg": true, "room_h": 4, "cold_h": 120}, "bread_bakery": {"label": "Bread / pav / bakery items", "emoji": "\ud83c\udf5e", "group": "RAW", "veg": true, "room_h": 72, "cold_h": 168}, "eggs": {"label": "Eggs", "emoji": "\ud83e\udd5a", "group": "RAW", "veg": false, "room_h": 48, "cold_h": 504}, "raw_meat_fish": {"label": "Raw chicken / meat / fish", "emoji": "\ud83e\udd69", "group": "RAW", "veg": false, "room_h": 2, "cold_h": 36}, "dry_grains": {"label": "Dry grains, pulses, flour", "emoji": "\ud83c\udf3e", "group": "RAW", "veg": true, "room_h": 2160, "cold_h": 4320}}};
   const KEY = 'bc_db_v3_demo';
+  const areaKeys = D.areas.areas.flatMap(area =>
+    [area.name, ...(area.aliases || [])].map(name => ({ key: name.trim().toLowerCase(), area }))
+  ).sort((a, b) => a.key.localeCompare(b.key));
+  // --- Binary Search algorithm: start ---
+  function findArea(name) {
+    const target = String(name || '').trim().toLowerCase();
+    let low = 0, high = areaKeys.length - 1;
+    while (low <= high) {
+      const middle = Math.floor((low + high) / 2);
+      const comparison = areaKeys[middle].key.localeCompare(target);
+      if (comparison === 0) return areaKeys[middle].area;
+      if (comparison < 0) low = middle + 1;
+      else high = middle - 1;
+    }
+    return null;
+  }
+  // --- Binary Search algorithm: end ---
+
+  
   const DONOR = ['MARKET_VENDOR', 'WEDDING_VENUE', 'RESTAURANT'];
   const KINDS = [...DONOR, 'NGO', 'INDIVIDUAL'];
   const now = () => Date.now();
@@ -159,8 +179,27 @@ body{padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,e
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { /* in-memory only */ } }
   const err = (code, detail) => { const e = new Error(detail); e.code = code; throw e; };
+  
+  
+  // --- Merge Sort algorithm: start ---
+  function mergeSort(items, compare) {
+    if (items.length < 2) return items.slice();
+    const middle = Math.floor(items.length / 2);
+    const left = mergeSort(items.slice(0, middle), compare);
+    const right = mergeSort(items.slice(middle), compare);
+    const merged = [];
+    let i = 0, j = 0;
+    while (i < left.length && j < right.length) {
+      if (compare(right[j], left[i]) < 0) merged.push(right[j++]);
+      else merged.push(left[i++]);
+    }
+    return merged.concat(left.slice(i), right.slice(j));
+  }
+  // --- Merge Sort algorithm: end ---
+  // --- Haversine distance algorithm: start ---
   const hav = (a, b, c, d) => { const r = Math.PI / 180, dp = (c - a) * r, dl = (d - b) * r;
     const x = Math.sin(dp / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(dl / 2) ** 2; return 2 * 6371.0088 * Math.asin(Math.sqrt(x)); };
+  // --- Haversine distance algorithm: end ---
   const r2 = n => Math.round(n * 100) / 100;
   function freshness(m, total) {
     if (m <= 0) return 'EXPIRED'; if (m <= 90) return 'URGENT';
@@ -212,7 +251,7 @@ body{padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,e
       if (pkey(p.phone).length < 10) err(422, 'Enter a full 10-digit mobile number');
       if (!p.password || p.password.length < 6) err(422, 'password: at least 6 characters');
       if (db.orgs.some(o => o.phone_key === pkey(p.phone))) err(409, 'This phone number already has an account. Log in instead.');
-      const a = D.areas.areas.find(x => [x.name, ...(x.aliases || [])].some(n => n.toLowerCase() === String(p.area || '').trim().toLowerCase()));
+      const a = findArea(p.area);
       if (!a) err(422, 'Choose your area of Belagavi from the list');
       const street = String(p.address || '').split(/\s+/).filter(Boolean).join(' ');
       if (DONOR.includes(p.kind) && (street.length < 5 || !/[A-Za-z\u0C80-\u0CFF]/.test(street))) err(422, "Enter a street, shop or landmark (at least 5 characters), e.g. 'Shop 14, near Kapileshwar Temple'");
@@ -238,8 +277,8 @@ body{padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,e
       const lat = num(q, 'lat'), lng = num(q, 'lng'), radius = num(q, 'radius_km', 10), kind = q.get('kind');
       if (lat == null || lng == null) err(422, 'lat and lng are required');
       const out = db.orgs.filter(o => o.kind !== 'INDIVIDUAL' && (!kind || o.kind === kind)).map(o => pubOrg(o, lat, lng))
-        .filter(o => o.distance_km <= radius).sort((a, b) => a.distance_km - b.distance_km);
-      return [200, out];
+        .filter(o => o.distance_km <= radius);
+      return [200, mergeSort(out, (a, b) => a.distance_km - b.distance_km)];
     }
     if (path === '/listings' && method === 'GET') {
       const lat = num(q, 'lat'), lng = num(q, 'lng'), radius = num(q, 'radius_km', 10), group = q.get('group'), dk = q.get('donor_kind');
@@ -247,9 +286,8 @@ body{padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,e
       const loc = lat != null && lng != null;
       let out = db.listings.filter(l => l.status === 'ACTIVE' && l.quantity_left > 0 && Date.parse(l.expires_at) > now()).map(l => lstOut(db, l, loc ? lat : null, loc ? lng : null));
       out = out.filter(o => o.minutes_left > 0 && (!loc || o.distance_km <= radius) && (!group || o.group === group) && (!veg || o.is_veg) && (!free || o.is_free) && (!dk || o.donor_kind === dk));
-      if (loc && (sort === 'auto' || sort === 'nearest')) out.sort((a, b) => a.distance_km - b.distance_km || a.minutes_left - b.minutes_left);
-      else out.sort((a, b) => a.minutes_left - b.minutes_left);
-      return [200, out];
+      if (loc && (sort === 'auto' || sort === 'nearest')) return [200, mergeSort(out, (a, b) => a.distance_km - b.distance_km || a.minutes_left - b.minutes_left)];
+      return [200, mergeSort(out, (a, b) => a.minutes_left - b.minutes_left)];
     }
     if ((m = path.match(/^\/listings\/([^/]+)$/))) {
       const l = db.listings.find(x => x.id === m[1]); if (!l) err(404, 'Listing not found'); return [200, lstOut(db, l)];
@@ -289,7 +327,7 @@ body{padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,e
           address: (p.address != null ? p.address : org.address).trim(), lat: p.lat != null ? p.lat : org.lat, lng: p.lng != null ? p.lng : org.lng, status: 'ACTIVE', created_at: iso(now()) };
         db.listings.push(l); save(); return [201, lstOut(db, l)];
       }
-      if (m[2] === 'listings') return [200, db.listings.filter(l => l.org_id === org.id).sort((a, b) => b.created_at.localeCompare(a.created_at)).map(l => lstOut(db, l))];
+      if (m[2] === 'listings') return [200, mergeSort(db.listings.filter(l => l.org_id === org.id), (a, b) => b.created_at.localeCompare(a.created_at)).map(l => lstOut(db, l))];
       if (m[2] === 'claims') return [200, db.claims.filter(c => c.org_id === org.id).reverse().map(c => clmOut(db, c))];
       return [200, db.claims.filter(c => db.listings.find(l => l.id === c.listing_id).org_id === org.id).reverse().map(c => clmOut(db, c))];
     }
@@ -395,15 +433,43 @@ function freshClass(mins, total) {
   if (mins <= 360 && (total == null || mins < total * 0.5)) return 'USE_SOON';
   return 'FRESH';
 }
+
+// --- Haversine distance algorithm: start ---
 const hav = (a, b, c, d) => { const r = Math.PI / 180, dp = (c - a) * r, dl = (d - b) * r;
-  const x = Math.sin(dp / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(dl / 2) ** 2; return 2 * 6371.0088 * Math.asin(Math.sqrt(x)); };
-async function loadAreas() { try { S.areas = (await api('/areas')).areas; } catch { S.areas = []; } }
-const areaByName = n => S.areas.find(a => a.name === n);
+  const x = Math.sin(dp / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(dl / 2) ** 2;
+   return 2 * 6371.0088 * Math.asin(Math.sqrt(x)); };
+// --- Haversine distance algorithm: end ---
+
+  async function loadAreas() {
+    try {
+      S.areas = (await api('/areas')).areas;
+      areasByName = [...S.areas].sort((a, b) => a.name.localeCompare(b.name));
+    } catch {
+      S.areas = [];
+      areasByName = [];
+    }
+  }
+let areasByName = [];
+// --- Binary Search algorithm: start ---
+const areaByName = name => {
+  let low = 0, high = areasByName.length - 1;
+  while (low <= high) {
+    const middle = Math.floor((low + high) / 2);
+    const comparison = areasByName[middle].name.localeCompare(name);
+    if (comparison === 0) return areasByName[middle];
+    if (comparison < 0) low = middle + 1;
+    else high = middle - 1;
+  }
+  return undefined;
+};
+// --- Binary Search algorithm: end ---
+// --- Linear nearest-area search: start ---
 function nearestArea(lat, lng) {
   let best = null, bd = Infinity;
   for (const a of S.areas) { const d = hav(lat, lng, a.lat, a.lng); if (d < bd) { bd = d; best = a; } }
   return best ? { area: best, km: bd } : null;
 }
+// --- Linear nearest-area search: end ---
 
 /* ------------------------------------------------------------ ride cost estimate (Rapido / Uber style) */
 /* Edit these numbers to match the fares you see in the apps in Belagavi. Fare = base (covers baseKm) + perKm beyond it + booking fee. */
@@ -421,9 +487,17 @@ const round5 = x => Math.max(5, Math.round(x / 5) * 5);
 function rideFares(km) {
   return RIDE.map(r => { const f = r.base + Math.max(0, km - r.baseKm) * r.perKm + r.fee; return { ...r, lo: round5(f * 0.9), hi: round5(f * 1.2) }; });
 }
+// --- Greedy ride-selection algorithm: start ---
+function greedyBestRide(fares, kg) {
+  let best = null;
+  for (const fare of fares) {
+    if (kg <= fare.maxKg && (!best || fare.lo < best.lo)) best = fare;
+  }
+  return best;
+}
+// --- Greedy ride-selection algorithm: end ---
 function rideHTML(km, kg) {
-  const fares = rideFares(km), fit = fares.filter(f => kg <= f.maxKg);
-  const best = fit.length ? fit.reduce((a, b) => (a.lo <= b.lo ? a : b)) : null;
+  const fares = rideFares(km), best = greedyBestRide(fares, kg);
   return `<div class="ride"><div class="small"><b>🛵 Pickup ride estimate</b> · ${km.toFixed(1)} km by road · about ${kg < 10 ? kg.toFixed(1) : Math.round(kg)} kg</div>
     <table>${fares.map(f => `<tr class="${best && best.key === f.key ? 'best' : ''}"><td>${f.icon} ${f.name}</td><td>₹${f.lo}–${f.hi}</td><td class="hint">${kg > f.maxKg ? 'too much load' : best && best.key === f.key ? 'cheapest that fits' : 'fits'}</td></tr>`).join('')}</table>
     <p class="hint" style="margin:6px 0 0">Estimate only, from typical Karnataka city fares. Rapido and Uber do not publish rate cards and prices change with time and demand, so check the app for the real fare.${best ? '' : ' This load is too big for one ride; split it or use a pickup van.'}</p></div>`;

@@ -30,6 +30,9 @@ CREATE TABLE IF NOT EXISTS orgs (
     lng        REAL NOT NULL,
     created_at TEXT NOT NULL,
     pw_hash    TEXT NOT NULL DEFAULT '',
+    must_change_password INTEGER NOT NULL DEFAULT 0 CHECK (must_change_password IN (0,1)),
+    area_name  TEXT NOT NULL DEFAULT '',
+    pincode    TEXT NOT NULL DEFAULT '',
     phone_key  TEXT NOT NULL DEFAULT ''
 );
 
@@ -63,18 +66,36 @@ CREATE TABLE IF NOT EXISTS claims (
     quantity    REAL NOT NULL CHECK (quantity > 0),
     total_price REAL NOT NULL DEFAULT 0,
     code        TEXT NOT NULL,
-    status      TEXT NOT NULL DEFAULT 'RESERVED' CHECK (status IN ('RESERVED','PICKED_UP','CANCELLED')),
-    created_at  TEXT NOT NULL
+    status      TEXT NOT NULL DEFAULT 'RESERVED' CHECK (status IN ('RESERVED','CONFIRMED','PICKED_UP','COMPLETED','CANCELLED')),
+    created_at  TEXT NOT NULL,
+    picked_up_at TEXT,
+    cancelled_at TEXT,
+    completed_at TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_claims_listing ON claims(listing_id);
 CREATE INDEX IF NOT EXISTS idx_claims_org ON claims(org_id);
 
-CREATE TABLE IF NOT EXISTS otp_requests (
-    phone_key  TEXT PRIMARY KEY,
-    code_hash  TEXT NOT NULL,
-    expires_at TEXT NOT NULL,
-    attempts   INTEGER NOT NULL DEFAULT 0
+CREATE TABLE IF NOT EXISTS food_images (
+    id         TEXT PRIMARY KEY,
+    org_id     TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE,
+    listing_id TEXT UNIQUE REFERENCES listings(id) ON DELETE CASCADE,
+    storage_name TEXT NOT NULL UNIQUE,
+    mime_type  TEXT NOT NULL CHECK (mime_type IN ('image/jpeg','image/png','image/webp')),
+    size_bytes INTEGER NOT NULL CHECK (size_bytes > 0),
+    created_at TEXT NOT NULL
 );
+CREATE INDEX IF NOT EXISTS idx_food_images_pending ON food_images(org_id, listing_id);
+
+CREATE TABLE IF NOT EXISTS daily_reports (
+    report_date   TEXT PRIMARY KEY,
+    generated_at  TEXT NOT NULL,
+    new_accounts  INTEGER NOT NULL,
+    new_listings  INTEGER NOT NULL,
+    reservations  INTEGER NOT NULL,
+    picked_up     INTEGER NOT NULL,
+    cancelled     INTEGER NOT NULL
+);
+
 """
 
 
@@ -102,11 +123,54 @@ def phone_key(phone: str) -> str:
 def init_db() -> None:
     with connect() as c:
         c.executescript(SCHEMA)
+        c.execute("BEGIN IMMEDIATE")
+        c.execute("DROP TABLE IF EXISTS otp_requests")
         cols = {r["name"] for r in c.execute("PRAGMA table_info(orgs)")}
         if "pw_hash" not in cols:  # database created by an older version
             c.execute("ALTER TABLE orgs ADD COLUMN pw_hash TEXT NOT NULL DEFAULT ''")
+        if "must_change_password" not in cols:
+            c.execute("ALTER TABLE orgs ADD COLUMN must_change_password INTEGER NOT NULL DEFAULT 0")
+        if "area_name" not in cols:
+            c.execute("ALTER TABLE orgs ADD COLUMN area_name TEXT NOT NULL DEFAULT ''")
+        if "pincode" not in cols:
+            c.execute("ALTER TABLE orgs ADD COLUMN pincode TEXT NOT NULL DEFAULT ''")
         if "phone_key" not in cols:
             c.execute("ALTER TABLE orgs ADD COLUMN phone_key TEXT NOT NULL DEFAULT ''")
             for r in c.execute("SELECT id, phone FROM orgs").fetchall():
                 c.execute("UPDATE orgs SET phone_key=? WHERE id=?", (phone_key(r["phone"]), r["id"]))
         c.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_orgs_phone ON orgs(phone_key) WHERE phone_key != ''")
+        claim_cols = {r["name"] for r in c.execute("PRAGMA table_info(claims)")}
+        if "picked_up_at" not in claim_cols:
+            c.execute("ALTER TABLE claims ADD COLUMN picked_up_at TEXT")
+        if "cancelled_at" not in claim_cols:
+            c.execute("ALTER TABLE claims ADD COLUMN cancelled_at TEXT")
+        if "completed_at" not in claim_cols:
+            c.execute("ALTER TABLE claims ADD COLUMN completed_at TEXT")
+        claim_schema = c.execute(
+            "SELECT sql FROM sqlite_master WHERE type='table' AND name='claims'"
+        ).fetchone()
+        if claim_schema and "'CONFIRMED'" not in claim_schema["sql"]:
+            c.execute("""CREATE TABLE claims_new (
+                id TEXT PRIMARY KEY,
+                listing_id TEXT NOT NULL REFERENCES listings(id),
+                org_id TEXT NOT NULL REFERENCES orgs(id),
+                quantity REAL NOT NULL CHECK (quantity > 0),
+                total_price REAL NOT NULL DEFAULT 0,
+                code TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'RESERVED'
+                    CHECK (status IN ('RESERVED','CONFIRMED','PICKED_UP','COMPLETED','CANCELLED')),
+                created_at TEXT NOT NULL,
+                picked_up_at TEXT,
+                cancelled_at TEXT,
+                completed_at TEXT
+            )""")
+            c.execute("""INSERT INTO claims_new
+                (id, listing_id, org_id, quantity, total_price, code, status, created_at,
+                 picked_up_at, cancelled_at, completed_at)
+                SELECT id, listing_id, org_id, quantity, total_price, code, status, created_at,
+                       picked_up_at, cancelled_at, completed_at
+                FROM claims""")
+            c.execute("DROP TABLE claims")
+            c.execute("ALTER TABLE claims_new RENAME TO claims")
+            c.execute("CREATE INDEX idx_claims_listing ON claims(listing_id)")
+            c.execute("CREATE INDEX idx_claims_org ON claims(org_id)")

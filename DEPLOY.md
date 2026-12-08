@@ -9,7 +9,7 @@ and new listings appear on other phones within about 15 seconds without refreshi
 2. `cd backend && python -m uvicorn main:app --host 0.0.0.0 --port 8000`
 3. Install Cloudflare's free `cloudflared` and run: `cloudflared tunnel --url http://localhost:8000`
    It prints an https link such as https://something.trycloudflare.com. Open it on any phone.
-The laptop must stay on and online. Data is saved in `backend/bhojanchain.db` on the laptop.
+The laptop must stay on and online. Data is saved in `backend/bhojanchain.db` and uploaded images in `backend/uploads/` on the laptop.
 (Set `BHOJAN_SEED=0` first if you do not want the demo listings.)
 
 ## Option B: no-card hosting with PythonAnywhere
@@ -36,18 +36,26 @@ PythonAnywhere's free Beginner account can keep the SQLite database on its persi
        sys.path.insert(0, project)
 
    os.environ["BHOJAN_SEED"] = "0"
+   os.environ["BHOJAN_DB"] = "/home/<your-username>/bhojanchain/backend/bhojanchain.db"
+   os.environ["BHOJAN_UPLOAD_DIR"] = "/home/<your-username>/bhojanchain/backend/uploads"
    from wsgi import application
    ```
    Replace `<your-username>` with your PythonAnywhere username.
-   The supplied WSGI adapter creates its event loop inside each uWSGI worker.
+   `BHOJAN_DB` and `BHOJAN_UPLOAD_DIR` point to the SQLite file and image directory in your persistent home directory. Keep both paths unchanged when updating code so existing records and images remain available.
+   The supplied WSGI adapter creates its event loop inside each uWSGI worker. Keep your existing `BHOJAN_ADMIN_USERNAME` and `BHOJAN_ADMIN_PASSWORD` settings if admin access is enabled. Remove the old third-party authentication settings.
 6. Click **Reload** in the Web tab and open `https://<your-username>.pythonanywhere.com/api/health`. A healthy service returns `{"status":"ok"}`. Then open the same address without `/api/health` to install the app on phones.
+7. In **Tasks → Scheduled tasks**, if your account supports scheduled tasks, add a daily task shortly after midnight India time:
+   ```
+   /home/<your-username>/.virtualenvs/bhojanchain/bin/python /home/<your-username>/bhojanchain/backend/daily_report.py
+   ```
+   It saves the previous India-local calendar day's report. If `BHOJAN_DB` is set to a custom path in WSGI, set the same value for this scheduled task.
 
-The SQLite database is stored at `backend/bhojanchain.db` in your home directory and persists across app reloads. Back it up regularly. PythonAnywhere free accounts have a daily CPU allowance and restricted outbound access; this app serves its frontend and API from one address and does not require server-side calls to third-party APIs.
+The SQLite database is stored at `backend/bhojanchain.db` in your home directory and persists across app reloads. Back it up regularly. Scheduled tasks may not be available on newer PythonAnywhere free accounts; check the Tasks tab or account plan. Without a scheduled task, run the report script manually when needed.
 
 ## Option C: paid always-on hosting with auto-deploy (Render, Railway or Fly.io)
 1. Put this folder on GitHub.
 2. Create a web service from the repo using the `Dockerfile` (on Render, "New > Blueprint" reads `render.yaml`).
-3. Attach a persistent disk/volume mounted at `/data`. Without it the database is wiped on every restart or deploy.
+3. Attach a persistent disk/volume mounted at `/data`. The app stores the database at `/data/bhojanchain.db` and food images at `/data/uploads`; without persistent storage, both are wiped on restart or deploy.
    Free tiers usually have no persistent disk, so check the host's current plans.
 4. Open the address the host gives you. Phone: browser menu > "Install app" / "Add to Home Screen".
 
@@ -60,15 +68,17 @@ The SQLite database is stored at `backend/bhojanchain.db` in your home directory
 | Ride rates (`RIDE` in `frontend/app.js`) | Same as code. |
 
 ## Good to know
-- Back up by copying the `bhojanchain.db` file (it is the whole database).
-- Passwords are stored hashed (scrypt). "Forgot password" can be handled through OTP login until a dedicated reset flow is added.
+- Back up the `bhojanchain.db` file and the matching `uploads/` directory. The database stores image metadata and references; the image bytes are separate files.
+- Sign-in uses a format-validated Indian mobile number and password. Passwords are stored hashed (scrypt); no OTP provider/configuration is required.
+- Mobile numbers are not independently verified, so do not treat them as proof of phone ownership. For forgotten passwords, an admin must identity-check the user and issue a temporary password. The account is restricted until the user signs in and changes it.
+- A supplied PIN code is checked through a public lookup service against India Post district/state records; registration without a PIN remains available if that service is unreachable. Food photos accept JPG, PNG and WebP files up to 5 MB and are stored under `BHOJAN_UPLOAD_DIR` (default: `backend/uploads`); configure this directory on persistent storage in deployments.
+- The map UI uses public Leaflet/OpenStreetMap tiles, Nominatim address search, and OSRM road routing. NGO route planning uses Google OR-Tools (installed from `requirements.txt`) with real OSRM road distances for up to eight pickups and an NGO return destination. These services require outbound network access and may be rate-limited or blocked by hosting allowlists; if routing is unavailable, planning reports the issue and does not invent a route or distance.
 - Using only the web files on Netlify or similar: edit `frontend/config.js` and set `window.BHOJAN_API` to the server's address.
 
-## OTP and admin configuration
-Set these environment variables in the PythonAnywhere web app configuration for real OTP and admin access:
-
-- `BHOJAN_OTP_REQUIRED=1` requires an OTP when creating an account or logging in with OTP.
-- `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` enable SMS delivery through Twilio.
+## Admin configuration and daily reports
+- Set `BHOJAN_ADMIN_USERNAME` and `BHOJAN_ADMIN_PASSWORD` in the PythonAnywhere WSGI config before importing `wsgi`.
+- Daily reports include new accounts, new listings, reservations, pickups, and cancellations. The scheduled task stores one snapshot per India-local date; reports appear in **Admin → Daily reports** with a CSV download button. If scheduling is unavailable, opening the report panel creates the previous day's missing report.
+- **Admin → Accounts & analytics** shows actual database totals, daily/weekly/monthly/yearly reservation trends, completed food distribution, rescued quantities grouped by unit, and a CSV export. No analytics demo data is generated.
+- If scheduled tasks are unavailable, run the same command manually after midnight India time; it saves the previous day's report.
+- For an existing PythonAnywhere deployment, update the code, install the updated `requirements.txt`, preserve the database and upload directories, and reload the web app. OR-Tools is an added Python dependency; ensure the deployment's Python version has a compatible wheel.
 - `BHOJAN_ADMIN_USERNAME` and `BHOJAN_ADMIN_PASSWORD` protect the admin account-management screen.
-
-For local testing only, set `BHOJAN_OTP_DEV=1`; the OTP request response includes the test OTP.

@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 OrgKind = Literal["MARKET_VENDOR", "WEDDING_VENUE", "RESTAURANT", "NGO", "INDIVIDUAL"]
 DONOR_KINDS = {"MARKET_VENDOR", "WEDDING_VENUE", "RESTAURANT"}
@@ -11,12 +11,11 @@ Unit = Literal["kg", "litres", "plates", "pieces"]
 class OrgCreate(BaseModel):
     name: str = Field(min_length=2, max_length=80)
     kind: OrgKind
-    phone: str = Field(min_length=7, max_length=20)
+    phone: str = Field(min_length=10, max_length=20)
     password: str = Field(min_length=6, max_length=72)
-    otp: str = Field(default="", max_length=6)
     area: str = Field(min_length=2, max_length=60)  # one of the Belagavi areas
     address: str = Field(default="", max_length=200)  # street / shop / landmark
-    pincode: Optional[str] = Field(default=None, max_length=6)
+    pincode: Optional[str] = Field(default=None, min_length=6, max_length=6, pattern=r"[1-9]\d{5}")
     lat: Optional[float] = Field(default=None, ge=-90, le=90)  # optional exact map pin
     lng: Optional[float] = Field(default=None, ge=-180, le=180)
 
@@ -36,6 +35,26 @@ class ListingCreate(BaseModel):
     address: Optional[str] = Field(default=None, max_length=200)
     lat: Optional[float] = Field(default=None, ge=-90, le=90)
     lng: Optional[float] = Field(default=None, ge=-180, le=180)
+    image_id: Optional[str] = Field(default=None, min_length=8, max_length=64)
+
+
+class OrgProfileUpdate(BaseModel):
+    area: str = Field(min_length=2, max_length=60)
+    address: str = Field(default="", max_length=200)
+    pincode: Optional[str] = Field(default=None, min_length=6, max_length=6, pattern=r"[1-9]\d{5}")
+    lat: float = Field(ge=-90, le=90)
+    lng: float = Field(ge=-180, le=180)
+
+
+class RoutePlanRequest(BaseModel):
+    listing_ids: list[str] = Field(min_length=1, max_length=8)
+
+    @field_validator("listing_ids")
+    @classmethod
+    def unique_listing_ids(cls, values):
+        if len(set(values)) != len(values):
+            raise ValueError("Select each listing only once.")
+        return values
 
 
 class ClaimCreate(BaseModel):
@@ -43,21 +62,15 @@ class ClaimCreate(BaseModel):
 
 
 class LoginRequest(BaseModel):
-    phone: str = Field(min_length=7, max_length=20)
-    password: str = Field(default="", max_length=72)
-    otp: str = Field(default="", min_length=0, max_length=6)
-
-
-class OTPRequest(BaseModel):
-    phone: str = Field(min_length=7, max_length=20)
-    purpose: Literal["signup", "login"] = "login"
-
-
-class OTPVerifyRequest(BaseModel):
-    phone: str = Field(min_length=7, max_length=20)
-    otp: str = Field(min_length=6, max_length=6)
+    phone: str = Field(min_length=10, max_length=20)
+    password: str = Field(min_length=1, max_length=72)
 
 
 class AdminLoginRequest(BaseModel):
     username: str = Field(min_length=1, max_length=80)
     password: str = Field(min_length=1, max_length=72)
+
+
+class PasswordChangeRequest(BaseModel):
+    current_password: str = Field(min_length=1, max_length=72)
+    new_password: str = Field(min_length=8, max_length=72)
