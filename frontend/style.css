@@ -94,14 +94,6 @@ th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mut
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #toast.err{background:var(--red)}
 a{color:var(--green)}
-.map-frame{height:260px;min-height:220px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
-.map-status{min-height:1.3em;margin:6px 0 0}
-.map-pin{display:block;width:18px;height:18px;border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 1px 5px #0008}
-.map-pin.pickup{background:#159447}
-.map-pin.drop{background:#e56b18}
-.leaflet-popup-content{color:#1b2a20}
-.leaflet-container{font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-
 .ride{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
 .ride table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:6px}
 .ride td{padding:4px 6px 4px 0;vertical-align:top}

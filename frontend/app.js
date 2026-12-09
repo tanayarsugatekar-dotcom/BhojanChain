@@ -247,84 +247,6 @@ $('#themeBtn').onclick = () => {
   applyTheme(S.theme);
 };
 
-function initializeLeaflet(container, center, zoom = 15, status = null) {
-  if (!window.L) throw new Error('Map library is unavailable. Check your connection and try again.');
-  const map = L.map(container).setView(center, zoom);
-  const tiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; OpenStreetMap contributors',
-  }).addTo(map);
-  let tileErrorShown = false;
-  tiles.on('tileerror', () => {
-    if (status && !tileErrorShown) {
-      tileErrorShown = true;
-      status.textContent = 'Map tiles are unavailable. Saved coordinates are still available.';
-    }
-  });
-  return map;
-}
-function pinIcon(type) {
-  return L.divIcon({
-    className: '',
-    html: `<span class="map-pin ${type}"></span>`,
-    iconSize: [18, 24],
-    iconAnchor: [9, 22],
-  });
-}
-function addMapMarker(map, point, type) {
-  const marker = L.marker([point.lat, point.lng], { icon: pinIcon(type) }).addTo(map);
-  marker.bindPopup(`<b>${esc(point.name)}</b>${point.address ? `<br>${esc(point.address)}` : ''}`);
-  return marker;
-}
-function initializeRouteMap(container, status, pickup, drop = null, routeButton = null) {
-  const validPoint = p => p && Number.isFinite(+p.lat) && Number.isFinite(+p.lng);
-  if (!validPoint(pickup) || (drop && !validPoint(drop))) {
-    if (routeButton) routeButton.disabled = true;
-    status.textContent = 'The saved location coordinates are unavailable.';
-    return;
-  }
-  try {
-    const points = [pickup, ...(drop ? [drop] : [])];
-    const center = [points.reduce((sum, p) => sum + +p.lat, 0) / points.length,
-      points.reduce((sum, p) => sum + +p.lng, 0) / points.length];
-    const map = initializeLeaflet(container, center, 15, status);
-    requestAnimationFrame(() => map.invalidateSize());
-    addMapMarker(map, pickup, 'pickup');
-    if (!drop) {
-      status.textContent = 'Pickup point shown from the saved donor coordinates.';
-      return;
-    }
-    addMapMarker(map, drop, 'drop');
-    map.fitBounds(points.map(p => [+p.lat, +p.lng]), { padding: [28, 28], maxZoom: 15 });
-    status.textContent = 'Pickup and drop-off points are marked. Request a road route when ready.';
-    if (routeButton) routeButton.onclick = async () => {
-      routeButton.disabled = true;
-      status.textContent = 'Calculating a road route…';
-      const url = `https://router.project-osrm.org/route/v1/driving/${pickup.lng},${pickup.lat};${drop.lng},${drop.lat}?overview=full&geometries=geojson&steps=false`;
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 8000);
-      try {
-        const response = await fetch(url, { signal: controller.signal });
-        if (!response.ok) throw new Error('Route service unavailable');
-        const data = await response.json();
-        const route = data.routes && data.routes[0];
-        if (!route || !route.geometry || !route.geometry.coordinates.length) throw new Error('No road route found');
-        const line = L.geoJSON(route.geometry, { style: { color: '#159447', weight: 5, opacity: 0.8 } }).addTo(map);
-        map.fitBounds(line.getBounds(), { padding: [28, 28], maxZoom: 15 });
-        status.textContent = `Road route: ${(route.distance / 1000).toFixed(1)} km · about ${Math.round(route.duration / 60)} min.`;
-      } catch {
-        status.textContent = 'Road route is unavailable right now. Locations are shown without an estimated route or distance.';
-      } finally {
-        clearTimeout(timeout);
-        routeButton.disabled = false;
-      }
-    };
-  } catch (error) {
-    if (routeButton) routeButton.disabled = true;
-    status.textContent = error.message;
-  }
-}
-
 /* ------------------------------------------------------------ freshness widget */
 function freshHTML(l) {
   const mins = minsLeft(l.expires_at), cls = freshClass(mins, l.total_shelf_minutes);
@@ -393,13 +315,8 @@ function openSignup() {
       <div class="f"><label for="pw">Create a password (6+ characters)</label><input id="pw" required type="password" minlength="6" maxlength="72" autocomplete="new-password"></div>
       <div class="f"><label for="ar">Area of Belagavi</label><select id="ar" required><option value="">Choose your area…</option>${S.areas.map(a => `<option ${S.loc && S.loc.label === a.name ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></div>
       <div class="f"><label for="a" id="aLbl">Address (optional)</label><input id="a" maxlength="120" placeholder="Shop / house no., street, nearest landmark"></div>
-      <div class="cols"><div class="f"><label for="pin">PIN code (optional)</label><input id="pin" inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" title="Please enter a valid 6-digit PIN code." placeholder="590006"><span class="hint" id="pinHelp">A supplied PIN is checked through a public lookup service and must belong to Belagavi district.</span></div>
-        <div class="f"><label for="pp">Exact map coordinates (optional)</label><input id="pp" inputmode="decimal" placeholder="Select on map or enter 15.8497, 74.4977"></div></div>
-      <div class="f"><button class="btn ghost sm" type="button" id="searchAddress">Find address on map</button></div>
-      <div class="map-frame" id="signupMap" role="application" aria-label="Select your pickup or drop-off location"></div>
-      <p class="hint">Map tiles and address searches use public OpenStreetMap services. Your address is sent for lookup only when you choose “Find address on map”.</p>
-      <p class="hint map-status" id="signupMapStatus" role="status">Tap the map to set an exact location; otherwise the selected area's approximate centre is used.</p>
-      <p class="hint">A map pin is checked against the selected Belagavi area. The area centre is approximate if you do not set a pin.</p>
+      <div class="f"><label for="pin">PIN code (optional)</label><input id="pin" inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" title="Please enter a valid 6-digit PIN code." placeholder="590006"><span class="hint" id="pinHelp">A supplied PIN is checked through a public lookup service and must belong to Belagavi district.</span></div>
+      <p class="hint">Your selected area is used for nearby listings and approximate distance calculations.</p>
       <p class="hint" id="privacy"></p>
       <div class="row"><button type="button" class="btn ghost" id="cx">Cancel</button><button class="btn">Create profile</button></div>
       <p class="small" style="text-align:center;margin:12px 0 0">Already have an account? <a href="#" id="toLogin">Log in</a></p></form>`);
@@ -413,38 +330,6 @@ function openSignup() {
     $$('#kinds button', b).forEach(x => x.onclick = () => { kind = x.dataset.k; refresh(); });
     refresh();
     $('#cx', b).onclick = closeDlg;
-    let signupMap = null, selectedMarker = null;
-    const areaPoint = () => areaByName($('#ar', b).value);
-    const setSelectedPoint = (lat, lng) => {
-      if (!signupMap) return;
-      if (selectedMarker) selectedMarker.remove();
-      selectedMarker = L.marker([lat, lng], { icon: pinIcon('pickup') }).addTo(signupMap)
-        .bindPopup('Selected location');
-      $('#pp', b).value = `${(+lat).toFixed(6)}, ${(+lng).toFixed(6)}`;
-      signupMap.setView([lat, lng], 16);
-      $('#signupMapStatus', b).textContent = 'Selected map coordinates. Confirm the marker is at your pickup or drop-off point.';
-    };
-    try {
-      const start = areaPoint() || S.areas[0];
-      signupMap = initializeLeaflet($('#signupMap', b), [start.lat, start.lng], 15, $('#signupMapStatus', b));
-      signupMap.on('click', event => setSelectedPoint(event.latlng.lat, event.latlng.lng));
-      requestAnimationFrame(() => signupMap.invalidateSize());
-    } catch (error) {
-      $('#signupMapStatus', b).textContent = `${error.message} You can still enter coordinates above.`;
-    }
-    $('#ar', b).onchange = () => {
-      const area = areaPoint();
-      if (!area || !signupMap) return;
-      if (selectedMarker) selectedMarker.remove();
-      selectedMarker = null;
-      $('#pp', b).value = '';
-      signupMap.setView([area.lat, area.lng], 15);
-      $('#signupMapStatus', b).textContent = 'Area centre shown approximately. Tap the map to save your exact location.';
-    };
-    $('#pp', b).onchange = () => {
-      const match = $('#pp', b).value.match(/^\s*(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)\s*$/);
-      if (match) setSelectedPoint(+match[1], +match[2]);
-    };
     $('#pin', b).oninput = () => {
       const valid = !$('#pin', b).value || /^[1-9]\d{5}$/.test($('#pin', b).value);
       $('#pin', b).setCustomValidity(valid ? '' : 'Please enter a valid 6-digit PIN code.');
@@ -453,38 +338,11 @@ function openSignup() {
       const valid = /^(?:(?:\+?91|0)[ -]?)?[6-9](?:[ -]?\d){9}$/.test($('#p', b).value.trim());
       $('#p', b).setCustomValidity(valid ? '' : 'Enter a valid 10-digit Indian mobile number.');
     };
-    $('#searchAddress', b).onclick = async () => {
-      const area = areaPoint();
-      if (!area) return toast('Choose your Belagavi area first.', true);
-      if (!signupMap) return toast('Map is unavailable. Enter coordinates manually or try again later.', true);
-      const query = [$('#a', b).value.trim(), area.name, 'Belagavi', 'Karnataka', $('#pin', b).value.trim()].filter(Boolean).join(', ');
-      $('#searchAddress', b).disabled = true;
-      $('#signupMapStatus', b).textContent = 'Searching OpenStreetMap…';
-      try {
-        const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=in&q=${encodeURIComponent(query)}`;
-        const response = await fetch(url);
-        if (!response.ok) throw new Error('Location search is unavailable.');
-        const results = await response.json();
-        if (!results.length) throw new Error('No matching address found. Tap the map or enter coordinates.');
-        const lat = +results[0].lat, lng = +results[0].lon;
-        if (hav(area.lat, area.lng, lat, lng) > 6) throw new Error('Search result is outside the selected Belagavi area.');
-        setSelectedPoint(lat, lng);
-      } catch (error) {
-        $('#signupMapStatus', b).textContent = error.message;
-      } finally {
-        $('#searchAddress', b).disabled = false;
-      }
-    };
     $('#su', b).onsubmit = async e => {
       e.preventDefault();
       try {
-        const area = $('#ar', b).value, raw = $('#pp', b).value.trim();
+        const area = $('#ar', b).value;
         const body = { name: $('#n', b).value, kind, phone: $('#p', b).value, password: $('#pw', b).value, area, address: $('#a', b).value, pincode: $('#pin', b).value.trim() || null };
-        if (raw) {
-          const m = raw.match(/^\s*(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)\s*$/);
-          if (!m) return toast('Map pin must look like 15.8497, 74.4977', true);
-          body.lat = +m[1]; body.lng = +m[2];
-        }
         const o = await api('/orgs', { method: 'POST', body: JSON.stringify(body) });
         startSession(o, area);
         updateHeader(); closeDlg(); toast(`Welcome, ${o.name}!`); S.tab = KIND[kind].donor ? 'share' : 'find'; syncTabs(); render();
@@ -569,72 +427,30 @@ function openEditProfile() {
       <div class="f"><label for="profileArea">Area of Belagavi</label><select id="profileArea" required>${S.areas.map(area => `<option value="${esc(area.name)}" ${area.name === startArea?.name ? 'selected' : ''}>${esc(area.name)}</option>`).join('')}</select></div>
       <div class="f"><label for="profileAddress">Street, house/shop or landmark</label><input id="profileAddress" maxlength="200" value="${esc(street)}" placeholder="Street or nearest landmark"></div>
       <div class="f"><label for="profilePin">PIN code (optional)</label><input id="profilePin" inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" value="${esc(S.me.pincode || '')}" title="Please enter a valid 6-digit PIN code."><span class="hint">A supplied PIN is checked against India Post and must belong to Belagavi district.</span></div>
-      <div class="f"><label for="profileCoordinates">Selected coordinates</label><input id="profileCoordinates" inputmode="decimal" required></div>
-      <div class="f"><button class="btn ghost sm" type="button" id="profileSearch">Find address on map</button></div>
-      <div class="map-frame" id="profileMap" role="application" aria-label="Select your updated profile location"></div>
-      <p class="hint map-status" id="profileMapStatus" role="status">Tap the map to select your updated location.</p>
+      <p class="hint">Changing the area uses its approximate centre for nearby listings and distance calculations.</p>
       <div class="row"><button type="button" class="btn ghost" id="profileCancel">Cancel</button><button class="btn" id="profileSave">Save location</button></div>
     </form>`);
   const form = $('#editProfile', b);
-  const coordinates = $('#profileCoordinates', b);
-  let map = null, marker = null;
-  const setMarker = (lat, lng) => {
-    coordinates.value = `${(+lat).toFixed(6)}, ${(+lng).toFixed(6)}`;
-    if (!map) return;
-    if (marker) marker.remove();
-    marker = L.marker([lat, lng], { icon: pinIcon('pickup') }).addTo(map).bindPopup('Updated profile location');
-    map.setView([lat, lng], 16);
-  };
-  try {
-    map = initializeLeaflet($('#profileMap', b), [S.me.lat, S.me.lng], 15, $('#profileMapStatus', b));
-    map.on('click', event => setMarker(event.latlng.lat, event.latlng.lng));
-    setMarker(S.me.lat, S.me.lng);
-    requestAnimationFrame(() => map.invalidateSize());
-  } catch (error) {
-    $('#profileMapStatus', b).textContent = `${error.message} Enter coordinates manually.`;
-    coordinates.value = `${S.me.lat}, ${S.me.lng}`;
-  }
+  let selectedLocation = { lat: S.me.lat, lng: S.me.lng, area: startArea?.name };
   $('#profileArea', b).onchange = () => {
     const area = areaByName($('#profileArea', b).value);
-    if (area && map) {
-      setMarker(area.lat, area.lng);
-      $('#profileMapStatus', b).textContent = 'Area centre selected. Tap the map to choose an exact pickup/drop-off point.';
-    }
-  };
-  coordinates.onchange = () => {
-    const match = coordinates.value.match(/^\s*(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)\s*$/);
-    if (match) setMarker(+match[1], +match[2]);
+    if (!area) return toast('Choose a valid Belagavi area.', true);
+    selectedLocation = { lat: area.lat, lng: area.lng, area: area.name };
   };
   $('#profilePin', b).oninput = () => {
     const value = $('#profilePin', b).value;
     $('#profilePin', b).setCustomValidity(!value || /^[1-9]\d{5}$/.test(value) ? '' : 'Please enter a valid 6-digit PIN code.');
   };
   $('#profileCancel', b).onclick = closeDlg;
-  $('#profileSearch', b).onclick = async () => {
-    const area = areaByName($('#profileArea', b).value);
-    if (!area || !map) return toast('Map lookup is unavailable. Select a location manually.', true);
-    const query = [$('#profileAddress', b).value.trim(), area.name, 'Belagavi', 'Karnataka', $('#profilePin', b).value.trim()].filter(Boolean).join(', ');
-    $('#profileSearch', b).disabled = true;
-    $('#profileMapStatus', b).textContent = 'Searching OpenStreetMap…';
-    try {
-      const response = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=in&q=${encodeURIComponent(query)}`);
-      if (!response.ok) throw new Error('Location search is unavailable.');
-      const results = await response.json();
-      if (!results.length) throw new Error('No matching address found. Tap the map or enter coordinates.');
-      const lat = +results[0].lat, lng = +results[0].lon;
-      if (hav(area.lat, area.lng, lat, lng) > 6) throw new Error('Search result is outside the selected Belagavi area.');
-      setMarker(lat, lng);
-    } catch (error) {
-      $('#profileMapStatus', b).textContent = error.message;
-    } finally {
-      $('#profileSearch', b).disabled = false;
-    }
-  };
   form.onsubmit = async event => {
     event.preventDefault();
     if (!form.reportValidity()) return;
-    const match = coordinates.value.match(/^\s*(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)\s*$/);
-    if (!match) return toast('Enter coordinates as latitude, longitude.', true);
+    const area = areaByName($('#profileArea', b).value);
+    if (!area) return toast('Choose a valid Belagavi area.', true);
+    const location = selectedLocation.area === area.name
+      && Number.isFinite(selectedLocation.lat) && Number.isFinite(selectedLocation.lng)
+      ? selectedLocation
+      : area;
     const save = $('#profileSave', b);
     save.disabled = true;
     try {
@@ -644,8 +460,8 @@ function openEditProfile() {
           area: $('#profileArea', b).value,
           address: $('#profileAddress', b).value.trim(),
           pincode: $('#profilePin', b).value.trim() || null,
-          lat: +match[1],
-          lng: +match[2],
+          lat: location.lat,
+          lng: location.lng,
         }),
       });
       S.me = { ...S.me, ...result };
@@ -877,65 +693,27 @@ function listingCard(l, { mine = false, routeSelection = false } = {}) {
     ${l.description ? `<div class="small">${esc(l.description)}</div>` : ''}
     ${freshHTML(l)}
     <div class="row wrap"><span class="hint">${esc(l.address || '')}</span>
-      <button class="btn ghost sm" data-pickup-map="${esc(l.id)}">Pickup map</button>
       ${routeSelection ? `<label class="pill route-select"><input type="checkbox" data-route-select="${esc(l.id)}" ${S.routeSelection.includes(l.id) ? 'checked' : ''} ${!S.routeSelection.includes(l.id) && S.routeSelection.length >= 8 ? 'disabled' : ''}> Add pickup</label>` : ''}
       ${mine ? '' : `<button class="btn" data-reserve="${esc(l.id)}" ${minsLeft(l.expires_at) <= 0 ? 'disabled' : ''}>${l.is_free ? 'Reserve free' : 'Reserve'}</button>`}</div>
   </article>`;
 }
-function openPickupMap(listing) {
-  const b = openDlg(`<h2>Pickup location</h2>
-    <p class="muted small">${esc(listing.donor_name)} · ${esc(listing.address || '')}</p>
-    <div class="map-frame" id="pickupMap" role="application" aria-label="Donor pickup location map"></div>
-    <p class="hint">Map tiles are loaded from OpenStreetMap.</p>
-    <p class="hint map-status" id="pickupMapStatus" role="status"></p>
-    <p style="text-align:right;margin-bottom:0"><button class="btn ghost" id="closeMap">Close</button></p>`);
-  $('#closeMap', b).onclick = closeDlg;
-  initializeRouteMap($('#pickupMap', b), $('#pickupMapStatus', b), {
-    name: listing.donor_name, address: listing.address, lat: listing.lat, lng: listing.lng,
-  });
-}
 function openOptimizedRoute(result) {
   const b = openDlg(`<h2>Optimized food pickup route</h2>
     <p class="muted small">Start and final drop-off: ${esc(result.destination.name)} · ${esc(result.destination.address || '')}</p>
-    <div class="map-frame" id="routePlanMap" role="application" aria-label="Optimized multi-stop pickup route"></div>
-    <p class="hint map-status" id="routePlanStatus" role="status"></p>
+    <p class="preview" id="routePlanSummary"></p>
     <h3>Visiting order</h3>
     <ol class="route-stops">${result.stops.map(stop => `<li>${foodImageHTML(stop.image_id, stop.title)}<b>${esc(stop.title)}</b> · ${esc(stop.donor_name)}<br><span class="hint">${esc(stop.address || '')}</span></li>`).join('')}
       <li><b>Final drop-off:</b> ${esc(result.destination.name)} · ${esc(result.destination.address || '')}</li></ol>
     <p class="row" style="justify-content:flex-end"><button class="btn ghost" id="closeRoutePlan">Close</button></p>`);
   $('#closeRoutePlan', b).onclick = closeDlg;
   handleFoodImages(b);
-  const status = $('#routePlanStatus', b);
-  const points = [result.destination, ...result.stops];
-  try {
-    const center = [points.reduce((sum, point) => sum + +point.lat, 0) / points.length,
-      points.reduce((sum, point) => sum + +point.lng, 0) / points.length];
-    const map = initializeLeaflet($('#routePlanMap', b), center, 13, status);
-    result.stops.forEach((stop, index) => addMapMarker(map, {
-      ...stop,
-      name: `Pickup ${index + 1}: ${stop.title} · ${stop.donor_name}`,
-    }, 'pickup'));
-    addMapMarker(map, {
-      ...result.destination,
-      name: `Final drop-off: ${result.destination.name}`,
-    }, 'drop');
-    const bounds = points.map(point => [+point.lat, +point.lng]);
-    if (result.geometry_available && result.geometry) {
-      const line = L.geoJSON(result.geometry, { style: { color: '#159447', weight: 5, opacity: 0.85 } }).addTo(map);
-      map.fitBounds(line.getBounds(), { padding: [28, 28], maxZoom: 14 });
-    } else {
-      map.fitBounds(bounds, { padding: [28, 28], maxZoom: 14 });
-    }
-    const distance = `${(result.distance_meters / 1000).toFixed(1)} km road distance`;
-    const duration = Number.isFinite(result.duration_seconds)
-      ? ` · about ${Math.round(result.duration_seconds / 60)} min`
-      : '';
-    status.textContent = result.geometry_available
-      ? `Optimized route: ${distance}${duration}.`
-      : `${distance}. ${result.geometry_message || 'Route geometry is unavailable; no route line is shown.'}`;
-  } catch (error) {
-    status.textContent = `The optimized stops are listed, but the map could not be displayed: ${error.message}`;
-  }
+  const distance = `${(result.distance_meters / 1000).toFixed(1)} km road distance`;
+  const duration = Number.isFinite(result.duration_seconds)
+    ? ` · about ${Math.round(result.duration_seconds / 60)} min`
+    : '';
+  $('#routePlanSummary', b).textContent = result.geometry_available
+    ? `Optimized visiting order · ${distance}${duration}.`
+    : `${distance}${duration}. ${result.geometry_message || 'Road route details are unavailable.'}`;
 }
 async function requestOptimizedRoute() {
   if (!S.me || S.me.kind !== 'NGO') return toast('Sign in with an NGO profile to plan pickups.', true);
@@ -1044,7 +822,6 @@ async function viewFind() {
     });
     const sl = $('#setLoc', v); if (sl) sl.onclick = () => openLoc();
     $$('[data-reserve]', v).forEach(b => b.onclick = () => openReserve(list.find(x => x.id === b.dataset.reserve)));
-    $$('[data-pickup-map]', v).forEach(b => b.onclick = () => openPickupMap(list.find(x => x.id === b.dataset.pickupMap)));
     $$('[data-route-select]', v).forEach(input => input.onchange = () => {
       const id = input.dataset.routeSelect;
       if (input.checked && !S.routeSelection.includes(id)) {
@@ -1084,21 +861,11 @@ function openReserve(l) {
     ${foodImageHTML(l.image_id, l.title)}
     <p class="muted small" style="margin-top:-6px">${esc(l.donor_name)} · ${esc(l.address || '')}</p>
     ${freshHTML(l)}
-    <h3 class="small">Pickup and drop-off route</h3>
-    <div class="map-frame" id="reserveMap" role="application" aria-label="Pickup and drop-off route map"></div>
-    <p class="hint">Map tiles use OpenStreetMap. Calculating a road route sends these coordinates to the public OSRM route service.</p>
-    <button class="btn ghost sm" id="reserveRoute">Calculate road route</button>
-    <p class="hint map-status" id="reserveMapStatus" role="status"></p>
     <form id="rf" style="margin-top:14px"><div class="f"><label for="qty">How much do you need? (${esc(l.unit)}, max ${num(max)})</label>
       <input id="qty" type="number" min="0.1" max="${max}" step="any" value="${Math.min(max, 1)}" required></div>
       <p class="preview" id="tot"></p><div id="ride"></div>
       <p class="hint">⚠️ Collect it before <b>${esc(clock(l.expires_at))}</b>. Please check smell and appearance before serving, especially for cooked food.</p>
       <div class="row"><button type="button" class="btn ghost" id="cx">Cancel</button><button class="btn" id="go">Reserve</button></div></form>`);
-  initializeRouteMap($('#reserveMap', b), $('#reserveMapStatus', b), {
-    name: l.donor_name, address: l.address, lat: l.lat, lng: l.lng,
-  }, {
-    name: S.me.name, address: S.me.address, lat: S.me.lat, lng: S.me.lng,
-  }, $('#reserveRoute', b));
   handleFoodImages(b);
   const upd = () => { const q = +$('#qty', b).value || 0; $('#tot', b).innerHTML = l.is_free ? `<b>Free</b> – ${num(q)} ${esc(l.unit)}` : `Total to pay on pickup: <b>₹${num(q * l.price_per_unit)}</b>`; };
   const rideUpd = () => { $('#ride', b).innerHTML = rideBlock(l.lat, l.lng, toKg(+$('#qty', b).value || 0, l.unit)); };
@@ -1118,18 +885,8 @@ function showClaim(c, fresh = false) {
     ${foodImageHTML(c.image_id, c.title)}
     <p class="small" style="margin-bottom:4px">Show this pickup code to ${esc(c.donor_name)}:</p><p style="margin-top:0"><span class="code">${esc(c.code)}</span></p>
     <p class="small">📍 ${esc(c.pickup_address || 'Ask the donor for the address')}<br>📞 <a href="${phoneLink(c.donor_phone)}">${esc(c.donor_phone)}</a><br>⏳ Collect within <b>${fmtDur(c.minutes_left)}</b> (safe until ${esc(clock(c.expires_at))})</p>
-    <div class="map-frame" id="claimMap" role="application" aria-label="Pickup and drop-off route map"></div>
-    <p class="hint">Map tiles use OpenStreetMap. Calculating a road route sends these coordinates to the public OSRM route service.</p>
-    <button class="btn ghost sm" id="claimRoute">Calculate road route</button>
-    <p class="hint map-status" id="claimMapStatus" role="status"></p>
     ${rideBlock(c.lat, c.lng, toKg(c.quantity, c.unit))}
-    <p class="hint">${c.lat ? `<a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${c.lat}&mlon=${c.lng}#map=17/${c.lat}/${c.lng}">Open on map ↗</a>` : ''}</p>
     <p style="text-align:right;margin:0"><button class="btn" id="ok">Done</button></p>`);
-  initializeRouteMap($('#claimMap', b), $('#claimMapStatus', b), {
-    name: c.donor_name, address: c.pickup_address, lat: c.lat, lng: c.lng,
-  }, {
-    name: c.receiver_name || S.me?.name, address: c.drop_address || S.me?.address, lat: c.drop_lat, lng: c.drop_lng,
-  }, $('#claimRoute', b));
   handleFoodImages(b);
   $('#ok', b).onclick = closeDlg;
 }
@@ -1229,7 +986,7 @@ function claimCard(c, role) {
   return `<article class="card">${foodImageHTML(c.image_id, c.title)}<div class="row wrap"><b>${c.emoji} ${num(c.quantity)} ${esc(c.unit)} · ${esc(c.title)}</b><span class="badge">${stat}</span></div>
     <p class="small" style="margin:6px 0">${who}</p>
     <div class="row wrap"><span>Pickup code <span class="code" style="font-size:1.1rem;padding:4px 8px">${esc(c.code)}</span>
-      <button class="btn ghost sm" data-claim-map="${esc(c.id)}">View route</button></span>
+    </span>
       <span class="hint">${c.total_price ? '₹' + num(c.total_price) : 'Free'}${!done ? ` · ${c.minutes_left > 0 ? fmtDur(c.minutes_left) + ' left' : 'past safe time'}` : ''}</span></div>
     <div class="row wrap" style="justify-content:flex-end;margin-top:8px">
       ${role === 'donor' && c.status === 'RESERVED' ? `<button class="btn sm" data-confirm="${esc(c.id)}">Confirm reservation</button>` : ''}
@@ -1245,7 +1002,6 @@ async function viewActivity() {
     api(`/orgs/${S.me.id}/claims`), don ? api(`/orgs/${S.me.id}/listings`) : [], don ? api(`/orgs/${S.me.id}/incoming-claims`) : []]);
   afterHook = () => {
     const v = $('#view');
-    $$('[data-claim-map]', v).forEach(b => b.onclick = () => openClaimMap(mine.concat(incoming).find(c => c.id === b.dataset.claimMap)));
     $$('[data-confirm]', v).forEach(b => b.onclick = async () => {
       try { await api(`/orgs/${encodeURIComponent(S.me.id)}/claims/${encodeURIComponent(b.dataset.confirm)}/confirm`, { method: 'POST' }); toast('Reservation confirmed.'); render(); }
       catch (error) { toast(error.message, true); }
@@ -1257,7 +1013,6 @@ async function viewActivity() {
     });
     $$('[data-cancel]', v).forEach(b => b.onclick = async () => { if (!confirm('Cancel this reservation? The food goes back on the list.')) return; try { await api(`/orgs/${S.me.id}/claims/${b.dataset.cancel}/cancel`, { method: 'POST' }); toast('Reservation cancelled'); render(); } catch (e) { toast(e.message, true); } });
     $$('[data-close]', v).forEach(b => b.onclick = async () => { if (!confirm('Take this listing down?')) return; try { await api(`/orgs/${S.me.id}/listings/${b.dataset.close}/close`, { method: 'POST' }); toast('Listing removed'); render(); } catch (e) { toast(e.message, true); } });
-    $$('[data-pickup-map]', v).forEach(b => b.onclick = () => openPickupMap(listings.find(l => l.id === b.dataset.pickupMap)));
     $$('[data-edit-listing]', v).forEach(b => b.onclick = () => openEditListing(listings.find(l => l.id === b.dataset.editListing)));
     $$('[data-delete-listing]', v).forEach(b => b.onclick = async () => {
       if (!confirm('Permanently delete this listing? Listings with reservation history must be taken down instead.')) return;
@@ -1273,23 +1028,6 @@ async function viewActivity() {
     + sec(`My listings (${listings.length})`, listings.length ? `<div class="grid">${listings.map(l => `<div>${listingCard(l, { mine: true })}${l.status === 'ACTIVE' ? `<p class="row wrap" style="justify-content:flex-end;margin:6px 0 14px"><button class="btn ghost sm" data-edit-listing="${esc(l.id)}">Edit</button><button class="btn danger sm" data-delete-listing="${esc(l.id)}">Delete</button><button class="btn danger sm" data-close="${esc(l.id)}">Take down</button></p>` : '<p class="hint">Closed</p>'}</div>`).join('')}</div>` : '', 'You have not shared anything yet. Use the Share food tab.') : ''}
     ${sec(`My reservations (${mine.length})`, mine.map(c => claimCard(c, 'receiver')).join(''), 'You have not reserved any food yet. Find some in the Find food tab.')}`;
 }
-function openClaimMap(claim) {
-  if (!claim) return;
-  const b = openDlg(`<h2>Reservation route</h2>
-    <p class="muted small">${esc(claim.title)} · ${esc(claim.pickup_address || '')} → ${esc(claim.drop_address || '')}</p>
-    <div class="map-frame" id="activityMap" role="application" aria-label="Reservation pickup and drop-off route"></div>
-    <p class="hint">Map tiles use OpenStreetMap. Calculating a road route sends these coordinates to the public OSRM route service.</p>
-    <button class="btn ghost sm" id="activityRoute">Calculate road route</button>
-    <p class="hint map-status" id="activityMapStatus" role="status"></p>
-    <p style="text-align:right;margin-bottom:0"><button class="btn ghost" id="closeMap">Close</button></p>`);
-  $('#closeMap', b).onclick = closeDlg;
-  initializeRouteMap($('#activityMap', b), $('#activityMapStatus', b), {
-    name: claim.donor_name, address: claim.pickup_address, lat: claim.lat, lng: claim.lng,
-  }, {
-    name: claim.receiver_name, address: claim.drop_address, lat: claim.drop_lat, lng: claim.drop_lng,
-  }, $('#activityRoute', b));
-}
-
 /* ------------------------------------------------------------ NEARBY NETWORK */
 async function viewNetwork() {
   if (!S.loc) { afterHook = () => { $('#sl').onclick = () => openLoc(); }; return `<div class="empty">Set your location to see NGOs, markets, wedding venues and restaurants around you.<br><br><button class="btn" id="sl">Set location</button></div>`; }
@@ -1303,7 +1041,7 @@ async function viewNetwork() {
       <select data-n="radius" aria-label="Distance">${[5, 15, 30, 60].map(r => opt(r, n.radius, `Within ${r} km`)).join('')}</select></div>
     ${orgs.length ? `<div class="grid">${orgs.map(o => `<article class="card"><div class="row"><b>${KIND[o.kind].icon} ${esc(o.name)}</b><span class="badge">${o.distance_km.toFixed(1)} km</span></div>
       <div class="muted small">${KIND[o.kind].label}${o.address ? ' · ' + esc(o.address) : ''}</div>
-      <div class="row"><a class="btn ghost sm" href="${phoneLink(o.phone)}">📞 ${esc(o.phone)}</a><a class="small" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${o.lat}&mlon=${o.lng}#map=16/${o.lat}/${o.lng}">Map ↗</a></div></article>`).join('')}</div>`
+      <div class="row"><a class="btn ghost sm" href="${phoneLink(o.phone)}">📞 ${esc(o.phone)}</a></div></article>`).join('')}</div>`
       : '<div class="empty">No registered organisations in this area yet. Be the first to sign up and invite your local market or NGO.</div>'}`;
 }
 

@@ -16,7 +16,7 @@ class OrgCreate(BaseModel):
     area: str = Field(min_length=2, max_length=60)  # one of the Belagavi areas
     address: str = Field(default="", max_length=200)  # street / shop / landmark
     pincode: Optional[str] = Field(default=None, min_length=6, max_length=6, pattern=r"[1-9]\d{5}")
-    lat: Optional[float] = Field(default=None, ge=-90, le=90)  # optional exact map pin
+    lat: Optional[float] = Field(default=None, ge=-90, le=90)  # optional location coordinate
     lng: Optional[float] = Field(default=None, ge=-180, le=180)
 
 

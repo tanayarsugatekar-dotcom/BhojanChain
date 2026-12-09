@@ -1,6 +1,6 @@
 /* BhojanChain service worker: always tries the network first so new versions appear automatically;
    the saved copy is used only when the phone is offline. API calls are never cached. */
-const CACHE = 'bhojanchain-shell-v8';
+const CACHE = 'bhojanchain-shell-v9';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));

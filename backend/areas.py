@@ -73,6 +73,6 @@ def resolve_address(area, street, pincode, lat, lng, required_street):
         raise AddressError("That location is outside Belagavi")
     d = haversine_km(lat, lng, a["lat"], a["lng"])
     if d > DATA["max_pin_distance_km"]:
-        raise AddressError(f"The map pin is {d:.1f} km from {a['name']}. Pick the area the pin is in.")
+        raise AddressError(f"The saved location is {d:.1f} km from {a['name']}. Pick the area it belongs to.")
     parts = [street, a["name"], f"Belagavi {pincode}".strip()]
     return ", ".join(p for p in parts if p), lat, lng

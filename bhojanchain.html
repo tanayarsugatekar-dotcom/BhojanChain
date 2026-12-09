@@ -262,7 +262,7 @@ body{padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,e
       const bb = D.areas.bbox;
       if (!(lat >= bb.lat[0] && lat <= bb.lat[1] && lng >= bb.lng[0] && lng <= bb.lng[1])) err(422, 'That location is outside Belagavi');
       const dk = hav(lat, lng, a.lat, a.lng);
-      if (dk > D.areas.max_pin_distance_km) err(422, 'The map pin is ' + dk.toFixed(1) + ' km from ' + a.name + '. Pick the area the pin is in.');
+      if (dk > D.areas.max_pin_distance_km) err(422, 'The saved coordinates are ' + dk.toFixed(1) + ' km from ' + a.name + '. Pick the area they belong to.');
       const address = [street, a.name, ('Belagavi ' + pin).trim()].filter(Boolean).join(', ');
       const o = { id: rid('org'), token: rid('t') + rid('k'), name: p.name.trim(), kind: p.kind, phone: p.phone.trim(), phone_key: pkey(p.phone), pwh: p._pwh, address, lat, lng, created_at: iso(now()) };
       db.orgs.push(o); save();
@@ -587,9 +587,8 @@ function openSignup() {
       <div class="f"><label for="pw">Create a password (6+ characters)</label><input id="pw" required type="password" minlength="6" maxlength="72" autocomplete="new-password"></div>
       <div class="f"><label for="ar">Area of Belagavi</label><select id="ar" required><option value="">Choose your area…</option>${S.areas.map(a => `<option ${S.loc && S.loc.label === a.name ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></div>
       <div class="f"><label for="a" id="aLbl">Address (optional)</label><input id="a" maxlength="120" placeholder="Shop / house no., street, nearest landmark"></div>
-      <div class="cols"><div class="f"><label for="pin">Pincode (optional)</label><input id="pin" inputmode="numeric" maxlength="6" pattern="59[01][0-9]{3}" placeholder="590006"></div>
-        <div class="f"><label for="pp">Exact map pin (optional)</label><input id="pp" placeholder="15.8497, 74.4977"></div></div>
-      <p class="hint">For an exact pin, long-press the spot on Google Maps and paste the coordinates. Otherwise we use the centre of your area. Receivers are matched to donors by this location.</p>
+      <div class="f"><label for="pin">Pincode (optional)</label><input id="pin" inputmode="numeric" maxlength="6" pattern="59[01][0-9]{3}" placeholder="590006"></div>
+      <p class="hint">The selected area's approximate centre is used for nearby listings and distance calculations.</p>
       <p class="hint" id="privacy"></p>
       <div class="row"><button type="button" class="btn ghost" id="cx">Cancel</button><button class="btn">Create profile</button></div>
       <p class="small" style="text-align:center;margin:12px 0 0">Already have an account? <a href="#" id="toLogin">Log in</a></p></form>`);
@@ -606,12 +605,7 @@ function openSignup() {
     $('#su', b).onsubmit = async e => {
       e.preventDefault();
       try {
-        const area = $('#ar', b).value, raw = $('#pp', b).value.trim(), body = { name: $('#n', b).value, kind, phone: $('#p', b).value, password: $('#pw', b).value, area, address: $('#a', b).value, pincode: $('#pin', b).value.trim() || null };
-        if (raw) {
-          const m = raw.match(/^\s*(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)\s*$/);
-          if (!m) return toast('Map pin must look like 15.8497, 74.4977', true);
-          body.lat = +m[1]; body.lng = +m[2];
-        }
+        const area = $('#ar', b).value, body = { name: $('#n', b).value, kind, phone: $('#p', b).value, password: $('#pw', b).value, area, address: $('#a', b).value, pincode: $('#pin', b).value.trim() || null };
         const o = await api('/orgs', { method: 'POST', body: JSON.stringify(body) });
         startSession(o, area);
         updateHeader(); closeDlg(); toast(`Welcome, ${o.name}!`); S.tab = KIND[kind].donor ? 'share' : 'find'; syncTabs(); render();
@@ -754,7 +748,6 @@ function showClaim(c, fresh = false) {
     <p class="small" style="margin-bottom:4px">Show this pickup code to ${esc(c.donor_name)}:</p><p style="margin-top:0"><span class="code">${esc(c.code)}</span></p>
     <p class="small">📍 ${esc(c.pickup_address || 'Ask the donor for the address')}<br>📞 <a href="${phoneLink(c.donor_phone)}">${esc(c.donor_phone)}</a><br>⏳ Collect within <b>${fmtDur(c.minutes_left)}</b> (safe until ${esc(clock(c.expires_at))})</p>
     ${rideBlock(c.lat, c.lng, toKg(c.quantity, c.unit))}
-    <p class="hint">${c.lat ? `<a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${c.lat}&mlon=${c.lng}#map=17/${c.lat}/${c.lng}">Open on map ↗</a>` : ''}</p>
     <p style="text-align:right;margin:0"><button class="btn" id="ok">Done</button></p>`);
   $('#ok', b).onclick = closeDlg;
 }
@@ -862,7 +855,7 @@ async function viewNetwork() {
       <select data-n="radius" aria-label="Distance">${[5, 15, 30, 60].map(r => opt(r, n.radius, `Within ${r} km`)).join('')}</select></div>
     ${orgs.length ? `<div class="grid">${orgs.map(o => `<article class="card"><div class="row"><b>${KIND[o.kind].icon} ${esc(o.name)}</b><span class="badge">${o.distance_km.toFixed(1)} km</span></div>
       <div class="muted small">${KIND[o.kind].label}${o.address ? ' · ' + esc(o.address) : ''}</div>
-      <div class="row"><a class="btn ghost sm" href="${phoneLink(o.phone)}">📞 ${esc(o.phone)}</a><a class="small" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${o.lat}&mlon=${o.lng}#map=16/${o.lat}/${o.lng}">Map ↗</a></div></article>`).join('')}</div>`
+      <div class="row"><a class="btn ghost sm" href="${phoneLink(o.phone)}">📞 ${esc(o.phone)}</a></div></article>`).join('')}</div>`
       : '<div class="empty">No registered organisations in this area yet. Be the first to sign up and invite your local market or NGO.</div>'}`;
 }
 
