@@ -336,7 +336,7 @@ function openSignup() {
       <div class="seg" id="kinds">${Object.entries(KIND).map(([k, v]) => `<button type="button" data-k="${k}" class="${k === kind ? 'on' : ''}"><span style="font-size:1.4rem">${v.icon}</span><br><b>${v.label}</b><br><span class="hint">${v.donor ? 'I have surplus food to give' : 'I need food'}</span></button>`).join('')}</div>
       <div class="f" style="margin-top:14px"><label for="n">Name</label><input id="n" required minlength="2" maxlength="80" placeholder="Shop, venue, NGO or your name"></div>
       <div class="f"><label for="p">Mobile number</label><input id="p" required type="tel" minlength="10" maxlength="20" pattern="(?:\\+?91(?: |-)?|0)?[6-9][0-9]{4}(?: |-)?[0-9]{5}" title="Enter a valid 10-digit Indian mobile number." autocomplete="tel" placeholder="+91 98xxxxxxxx"></div>
-      <div class="f"><label for="pw">Create a password (6+ characters)</label><input id="pw" required type="password" minlength="6" maxlength="72" autocomplete="new-password"></div>
+      <div class="f"><label for="pw">Create a password (6+ characters)</label><input id="pw" required type="password" minlength="6" maxlength="72" pattern="(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[^A-Za-z0-9\\s]).{6,72}" title="Include an uppercase letter, a lowercase letter, a number, and a symbol." autocomplete="new-password"><span class="hint">Include an uppercase letter, a lowercase letter, a number, and a symbol.</span></div>
       <div class="f"><label for="ar">Area of Belagavi</label><select id="ar" required><option value="">Choose your area…</option>${S.areas.map(a => `<option ${S.loc && S.loc.label === a.name ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></div>
       <div class="f"><label for="a" id="aLbl">Address (optional)</label><input id="a" maxlength="120" placeholder="Shop / house no., street, nearest landmark"></div>
       <div class="f"><label for="pin">PIN code (optional)</label><input id="pin" inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" title="Please enter a valid 6-digit PIN code." placeholder="590006"><span class="hint" id="pinHelp">A supplied PIN is checked against India Post and must belong to the selected Belagavi area.</span></div>
@@ -415,8 +415,8 @@ function openChangePassword() {
   const b = openDlg(`<h2>Change password</h2>
     <form id="changePassword">
       <div class="f"><label for="currentPassword">Current password</label><input id="currentPassword" type="password" required autocomplete="current-password"></div>
-      <div class="f"><label for="newPassword">New password (8+ characters)</label><input id="newPassword" type="password" minlength="8" maxlength="72" required autocomplete="new-password"></div>
-      <div class="f"><label for="confirmPassword">Confirm new password</label><input id="confirmPassword" type="password" minlength="8" maxlength="72" required autocomplete="new-password"></div>
+      <div class="f"><label for="newPassword">New password (8+ characters)</label><input id="newPassword" type="password" minlength="8" maxlength="72" pattern="(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[^A-Za-z0-9\\s]).{8,72}" title="Include an uppercase letter, a lowercase letter, a number, and a symbol." required autocomplete="new-password"><span class="hint">Include an uppercase letter, a lowercase letter, a number, and a symbol.</span></div>
+      <div class="f"><label for="confirmPassword">Confirm new password</label><input id="confirmPassword" type="password" minlength="8" maxlength="72" pattern="(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[^A-Za-z0-9\\s]).{8,72}" title="Include an uppercase letter, a lowercase letter, a number, and a symbol." required autocomplete="new-password"></div>
       <div class="row"><button type="button" class="btn ghost" id="cx">Cancel</button><button class="btn">Update password</button></div>
     </form>`);
   $('#cx', b).onclick = closeDlg;

@@ -19,6 +19,11 @@ class OrgCreate(BaseModel):
     lat: Optional[float] = Field(default=None, ge=-90, le=90)  # optional location coordinate
     lng: Optional[float] = Field(default=None, ge=-180, le=180)
 
+    @field_validator("password")
+    @classmethod
+    def validate_password_strength(cls, value: str) -> str:
+        return validate_password_strength(value)
+
 
 class ListingCreate(BaseModel):
     item_key: str
@@ -74,3 +79,20 @@ class AdminLoginRequest(BaseModel):
 class PasswordChangeRequest(BaseModel):
     current_password: str = Field(min_length=1, max_length=72)
     new_password: str = Field(min_length=8, max_length=72)
+
+    @field_validator("new_password")
+    @classmethod
+    def validate_new_password_strength(cls, value: str) -> str:
+        return validate_password_strength(value)
+
+
+def validate_password_strength(value: str) -> str:
+    if not any(char.isupper() for char in value):
+        raise ValueError("Password must include an uppercase letter.")
+    if not any(char.islower() for char in value):
+        raise ValueError("Password must include a lowercase letter.")
+    if not any(char.isdigit() for char in value):
+        raise ValueError("Password must include a number.")
+    if not any(not char.isalnum() and not char.isspace() for char in value):
+        raise ValueError("Password must include a symbol.")
+    return value

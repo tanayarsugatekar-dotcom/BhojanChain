@@ -57,7 +57,7 @@ AIRPORT = (15.8593, 74.6183)  # Sambra, about 11 km east
 
 def reg(client, name, kind, loc=MUMBAI):
     area = {PUNE: "Udyambag", AIRPORT: "Sambra (Airport Road)"}.get(loc, "Khade Bazaar / Fort")
-    r = client.post("/api/orgs", json={"name": name, "kind": kind, "phone": f"+91 98200{abs(hash(name)) % 100000:05d}", "password": "secret1", "area": area,
+    r = client.post("/api/orgs", json={"name": name, "kind": kind, "phone": f"+91 98200{abs(hash(name)) % 100000:05d}", "password": "Secret1!", "area": area,
                                        "address": "Shop 5, near market gate", "lat": loc[0], "lng": loc[1]})
     assert r.status_code == 201, r.text
     d = r.json()
@@ -662,7 +662,7 @@ def test_freshness_levels():
 
 
 def _org(**kw):
-    return {"name": "Test Hall", "kind": "WEDDING_VENUE", "phone": "+91 9820011223", "password": "secret1", "area": "Tilakwadi",
+    return {"name": "Test Hall", "kind": "WEDDING_VENUE", "phone": "+91 9820011223", "password": "Secret1!", "area": "Tilakwadi",
             "address": "Main Road, near station", **kw}
 
 
@@ -692,7 +692,7 @@ def test_phone_normalization_rejects_malformed_input():
 
 def test_malformed_phone_is_rejected_by_signup_and_login(client):
     assert client.post("/api/orgs", json=_org(phone="x9820011223")).status_code == 422
-    assert client.post("/api/login", json={"phone": "9820011223abc", "password": "secret1"}).status_code == 422
+    assert client.post("/api/login", json={"phone": "9820011223abc", "password": "Secret1!"}).status_code == 422
 
 
 def test_pincode_lookup_outage_fails_clearly(client, monkeypatch):
@@ -780,7 +780,7 @@ def test_login_roundtrip_and_duplicate_phone(client):
     # same number written differently is the same account
     dup = client.post("/api/orgs", json=_org(phone="09820011223"))
     assert dup.status_code == 409 and "Log in" in dup.text
-    ok = client.post("/api/login", json={"phone": "98200 11223", "password": "secret1"})
+    ok = client.post("/api/login", json={"phone": "98200 11223", "password": "Secret1!"})
     assert ok.status_code == 200
     assert ok.json()["id"] == first["id"] and ok.json()["token"] == first["token"]
     # the token from login really works
@@ -794,7 +794,7 @@ def test_wrong_password_and_throttle(client):
         assert client.post("/api/login", json=bad).status_code == 401
     assert client.post("/api/login", json=bad).status_code == 429
     # even the right password is refused while throttled
-    assert client.post("/api/login", json={**bad, "password": "secret1"}).status_code == 429
+    assert client.post("/api/login", json={**bad, "password": "Secret1!"}).status_code == 429
     from auth import clear_failures
     clear_failures("9820011223")
 
@@ -805,13 +805,53 @@ def test_unknown_phone_and_short_password(client):
     assert client.post("/api/orgs", json=_org(phone="12345678")).status_code == 422
 
 
+@pytest.mark.parametrize("password", ["lowercase1!", "UPPERCASE1!", "NoDigits!!", "NoSymbol1"])
+def test_signup_rejects_password_missing_complexity_requirement(client, password):
+    response = client.post("/api/orgs", json=_org(password=password))
+    assert response.status_code == 422
+    assert "Password must include" in response.text
+
+
 def test_password_only_signup_and_login(client):
     registered = client.post("/api/orgs", json=_org())
     assert registered.status_code == 201
-    logged_in = client.post("/api/login", json={"phone": "9820011223", "password": "secret1"})
+    logged_in = client.post("/api/login", json={"phone": "9820011223", "password": "Secret1!"})
     assert logged_in.status_code == 200
     assert logged_in.json()["id"] == registered.json()["id"]
     assert client.post("/api/login", json={"phone": "9820011223", "password": "wrong-pass"}).status_code == 401
+
+
+def test_password_change_rejects_weak_password(client):
+    account = client.post("/api/orgs", json=_org()).json()
+    response = client.post(
+        f"/api/orgs/{account['id']}/password",
+        json={"current_password": "Secret1!", "new_password": "NoSymbol1"},
+        headers={"X-Org-Token": account["token"]},
+    )
+    assert response.status_code == 422
+    assert "Password must include a symbol." in response.text
+
+
+def test_legacy_weak_password_requires_change_after_login(client):
+    account = client.post("/api/orgs", json=_org()).json()
+    from auth import hash_password
+
+    with connect() as c:
+        c.execute(
+            "UPDATE orgs SET pw_hash=?, must_change_password=0 WHERE id=?",
+            (hash_password("legacy1"), account["id"]),
+        )
+
+    login = client.post(
+        "/api/login",
+        json={"phone": account["phone"], "password": "legacy1"},
+    )
+    assert login.status_code == 200
+    assert login.json()["must_change_password"] is True
+    assert client.get(
+        f"/api/orgs/{account['id']}/claims",
+        headers={"X-Org-Token": login.json()["token"]},
+    ).status_code == 403
 
 
 def test_admin_password_reset_and_user_password_change(client, monkeypatch):
@@ -825,7 +865,7 @@ def test_admin_password_reset_and_user_password_change(client, monkeypatch):
     assert reset.status_code == 200
     temporary_password = reset.json()["temporary_password"]
     assert len(temporary_password) >= 20
-    assert client.post("/api/login", json={"phone": account["phone"], "password": "secret1"}).status_code == 401
+    assert client.post("/api/login", json={"phone": account["phone"], "password": "Secret1!"}).status_code == 401
     assert client.get(
         f"/api/orgs/{account['id']}/claims", headers={"X-Org-Token": account["token"]},
     ).status_code == 401
@@ -840,7 +880,7 @@ def test_admin_password_reset_and_user_password_change(client, monkeypatch):
     ).status_code == 403
     changed = client.post(
         f"/api/orgs/{account['id']}/password",
-        json={"current_password": temporary_password, "new_password": "updated-password-123"},
+        json={"current_password": temporary_password, "new_password": "Updated-password-123!"},
         headers={"X-Org-Token": token},
     )
     assert changed.status_code == 200
@@ -852,7 +892,7 @@ def test_admin_password_reset_and_user_password_change(client, monkeypatch):
         headers={"X-Org-Token": changed.json()["token"]},
     ).status_code == 200
     assert client.post(
-        "/api/login", json={"phone": account["phone"], "password": "updated-password-123"},
+        "/api/login", json={"phone": account["phone"], "password": "Updated-password-123!"},
     ).json()["must_change_password"] is False
 
 

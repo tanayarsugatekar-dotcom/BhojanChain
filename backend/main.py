@@ -64,6 +64,7 @@ from schemas import (
     OrgProfileUpdate,
     PasswordChangeRequest,
     RoutePlanRequest,
+    validate_password_strength,
 )
 
 FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
@@ -286,8 +287,16 @@ async def login(request: Request):
         record_failure(key)
         raise HTTPException(401, "Phone number or password is wrong")
     clear_failures(key)
+    must_change_password = bool(row["must_change_password"])
+    if not must_change_password:
+        try:
+            validate_password_strength(p.password)
+        except ValueError:
+            must_change_password = True
+            with connect() as c:
+                c.execute("UPDATE orgs SET must_change_password=1 WHERE id=?", (row["id"],))
     return JSONResponse({**public_org(row), "phone": row["phone"], "token": row["token"],
-                         "must_change_password": bool(row["must_change_password"]),
+                         "must_change_password": must_change_password,
                          "can_donate": row["kind"] in DONOR_KINDS})
 
 
