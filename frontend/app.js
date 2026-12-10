@@ -129,8 +129,15 @@ function analyticsBarChart(entries, valueKey, labelFor, title) {
 }
 let toastTimer;
 function toast(msg, err = false) {
-  const t = $('#toast'); t.textContent = msg; t.className = 'show' + (err ? ' err' : '');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.className = ''; }, 3800);
+  const t = $('#toast');
+  const inDialog = dlg && dlg.open;
+  if (inDialog) {
+    dlg.prepend(t);
+    dlg.scrollTop = 0;
+  }
+  t.textContent = msg; t.className = 'show' + (err ? ' err' : '');
+  clearTimeout(toastTimer);
+  toastTimer = err && inDialog ? null : setTimeout(() => { t.className = ''; }, err ? 8000 : 3800);
 }
 const minsLeft = iso => Math.floor((Date.parse(iso) - Date.now()) / 60000);
 function fmtDur(mins) {
@@ -223,8 +230,25 @@ function rideBlock(lat, lng, kg) {
 const isDonor = () => S.me && KIND[S.me.kind]?.donor;
 
 const dlg = $('#dlg');
-function openDlg(html) { $('#dlgBody').innerHTML = html; if (!dlg.open) dlg.showModal(); return $('#dlgBody'); }
-function closeDlg() { if (dlg.open) dlg.close(); }
+function openDlg(html) {
+  $('#dlgBody').innerHTML = html;
+  if (!dlg.open) {
+    dlg.prepend($('#toast'));
+    dlg.showModal();
+    dlg.scrollTop = 0;
+  }
+  return $('#dlgBody');
+}
+function closeDlg() {
+  if (dlg.open) {
+    const t = $('#toast');
+    clearTimeout(toastTimer);
+    toastTimer = null;
+    t.className = '';
+    if (t.parentElement === dlg) document.body.append(t);
+    dlg.close();
+  }
+}
 dlg.addEventListener('click', e => { if (e.target === dlg) closeDlg(); });
 
 function updateHeader() {
@@ -315,7 +339,7 @@ function openSignup() {
       <div class="f"><label for="pw">Create a password (6+ characters)</label><input id="pw" required type="password" minlength="6" maxlength="72" autocomplete="new-password"></div>
       <div class="f"><label for="ar">Area of Belagavi</label><select id="ar" required><option value="">Choose your area…</option>${S.areas.map(a => `<option ${S.loc && S.loc.label === a.name ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></div>
       <div class="f"><label for="a" id="aLbl">Address (optional)</label><input id="a" maxlength="120" placeholder="Shop / house no., street, nearest landmark"></div>
-      <div class="f"><label for="pin">PIN code (optional)</label><input id="pin" inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" title="Please enter a valid 6-digit PIN code." placeholder="590006"><span class="hint" id="pinHelp">A supplied PIN is checked through a public lookup service and must belong to Belagavi district.</span></div>
+      <div class="f"><label for="pin">PIN code (optional)</label><input id="pin" inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" title="Please enter a valid 6-digit PIN code." placeholder="590006"><span class="hint" id="pinHelp">A supplied PIN is checked against India Post and must belong to the selected Belagavi area.</span></div>
       <p class="hint">Your selected area is used for nearby listings and approximate distance calculations.</p>
       <p class="hint" id="privacy"></p>
       <div class="row"><button type="button" class="btn ghost" id="cx">Cancel</button><button class="btn">Create profile</button></div>
@@ -426,7 +450,7 @@ function openEditProfile() {
     <form id="editProfile">
       <div class="f"><label for="profileArea">Area of Belagavi</label><select id="profileArea" required>${S.areas.map(area => `<option value="${esc(area.name)}" ${area.name === startArea?.name ? 'selected' : ''}>${esc(area.name)}</option>`).join('')}</select></div>
       <div class="f"><label for="profileAddress">Street, house/shop or landmark</label><input id="profileAddress" maxlength="200" value="${esc(street)}" placeholder="Street or nearest landmark"></div>
-      <div class="f"><label for="profilePin">PIN code (optional)</label><input id="profilePin" inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" value="${esc(S.me.pincode || '')}" title="Please enter a valid 6-digit PIN code."><span class="hint">A supplied PIN is checked against India Post and must belong to Belagavi district.</span></div>
+      <div class="f"><label for="profilePin">PIN code (optional)</label><input id="profilePin" inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" value="${esc(S.me.pincode || '')}" title="Please enter a valid 6-digit PIN code."><span class="hint">A supplied PIN is checked against India Post and must belong to the selected Belagavi area.</span></div>
       <p class="hint">Changing the area uses its approximate centre for nearby listings and distance calculations.</p>
       <div class="row"><button type="button" class="btn ghost" id="profileCancel">Cancel</button><button class="btn" id="profileSave">Save location</button></div>
     </form>`);

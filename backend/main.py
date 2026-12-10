@@ -40,7 +40,7 @@ from areas import (
     AddressVerificationUnavailable,
     BY_NAME,
     resolve_address,
-    verify_belagavi_pincode,
+    verify_belagavi_pincode_for_area,
 )
 from algorithms import merge_sort
 from geo import haversine_km
@@ -249,7 +249,7 @@ async def register(request: Request):
     try:
         address, lat, lng = resolve_address(p.area, p.address, p.pincode, p.lat, p.lng, p.kind in DONOR_KINDS)
         if p.pincode:
-            await verify_belagavi_pincode(p.pincode.strip())
+            await verify_belagavi_pincode_for_area(p.pincode.strip(), p.area)
     except AddressVerificationUnavailable as e:
         raise HTTPException(503, str(e))
     except AddressError as e:
@@ -313,7 +313,7 @@ async def update_profile(request: Request):
             required_street=False,
         )
         if p.pincode:
-            await verify_belagavi_pincode(p.pincode)
+            await verify_belagavi_pincode_for_area(p.pincode, p.area)
     except AddressVerificationUnavailable as e:
         raise HTTPException(503, str(e))
     except AddressError as e:

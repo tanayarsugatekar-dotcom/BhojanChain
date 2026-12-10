@@ -32,7 +32,46 @@ def _lookup_pincode(pincode):
 
 
 async def verify_belagavi_pincode(pincode):
-    """Check a supplied PIN using the public PIN lookup service."""
+    """Check a supplied PIN using the public PIN lookup service.
+
+    Kept for callers that need district-only verification. Registration and
+    profile updates should prefer verify_belagavi_pincode_for_area().
+    """
+    await verify_belagavi_pincode_for_area(pincode, None)
+
+
+def _office_text_matches_area(office, area_name):
+    a = BY_NAME.get((area_name or "").strip().lower())
+    if not a:
+        return False
+
+    names = [a["name"], *a.get("aliases", [])]
+    office_name = str(office.get("Name", ""))
+    office_description = str(office.get("Description", "") or "")
+    haystack = " ".join((office_name, office_description)).casefold()
+
+    def normalized(value):
+        return re.sub(r"[^a-z0-9]+", "", value.casefold())
+
+    for name in names:
+        needle = normalized(name)
+        office_normalized = normalized(haystack)
+        if needle and len(needle) >= 4 and needle in office_normalized:
+            return True
+
+    # Common area names do not always appear in office names. These aliases
+    # cover the compact names returned by India Post for central Belagavi.
+    area_aliases = {
+        "khade bazaar / fort": ("belgaum", "camp", "khade", "fort"),
+        "camp": ("camp", "belgaum"),
+        "kapileshwar road": ("kapileshwar", "belgaum"),
+        "belagavi": ("belgaum",),
+    }
+    aliases = area_aliases.get(a["name"].casefold(), ())
+    return any(alias in haystack for alias in aliases)
+
+
+async def verify_belagavi_pincode_for_area(pincode, area_name):
     try:
         result = await asyncio.to_thread(_lookup_pincode, pincode)
     except (OSError, URLError, TimeoutError, json.JSONDecodeError) as exc:
@@ -53,6 +92,17 @@ async def verify_belagavi_pincode(pincode):
     )
     if not belongs_to_belagavi:
         raise AddressError("Pincode must be a valid PIN code in Belagavi district.")
+    if area_name:
+        belongs_to_area = any(
+            isinstance(office, dict)
+            and _office_text_matches_area(office, area_name)
+            for office in offices
+        )
+        if not belongs_to_area:
+            raise AddressError(
+                f"Pincode {pincode} does not match the selected area '{BY_NAME[(area_name or '').strip().lower()]['name']}'. "
+                "Choose the area that belongs to this PIN code."
+            )
 
 
 def resolve_address(area, street, pincode, lat, lng, required_street):

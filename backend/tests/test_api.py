@@ -43,11 +43,11 @@ PUNE = (15.8090, 74.5010)  # Udyambag, about 5 km away
 def client(tmp_path, monkeypatch):
     os.environ["BHOJAN_DB"] = str(tmp_path / "test.db")  # fresh database per test
     monkeypatch.setenv("BHOJAN_UPLOAD_DIR", str(tmp_path / "uploads"))
-    async def verify_test_pin(pincode):
+    async def verify_test_pin(pincode, area=None):
         if pincode != "590006":
             from areas import AddressError
             raise AddressError("Pincode must be a valid PIN code in Belagavi district.")
-    monkeypatch.setattr(main_module, "verify_belagavi_pincode", verify_test_pin)
+    monkeypatch.setattr(main_module, "verify_belagavi_pincode_for_area", verify_test_pin)
     with TestClient(app) as c:
         yield c
 
@@ -698,10 +698,10 @@ def test_malformed_phone_is_rejected_by_signup_and_login(client):
 def test_pincode_lookup_outage_fails_clearly(client, monkeypatch):
     from areas import AddressVerificationUnavailable
 
-    async def unavailable(pincode):
+    async def unavailable(pincode, area=None):
         raise AddressVerificationUnavailable("PIN verification is temporarily unavailable.")
 
-    monkeypatch.setattr(main_module, "verify_belagavi_pincode", unavailable)
+    monkeypatch.setattr(main_module, "verify_belagavi_pincode_for_area", unavailable)
     response = client.post("/api/orgs", json=_org(pincode="590006"))
     assert response.status_code == 503
     assert "temporarily unavailable" in response.text
@@ -717,6 +717,7 @@ def test_pincode_must_be_verified_in_belagavi(monkeypatch):
                 "Pincode": pin,
                 "District": "Belgaum" if pin == "590006" else "Dharwad",
                 "State": "Karnataka",
+                "Name": "Tilakwadi" if pin == "590006" else "Wrong Area",
             }],
         }]
 
@@ -724,6 +725,26 @@ def test_pincode_must_be_verified_in_belagavi(monkeypatch):
     asyncio.run(areas.verify_belagavi_pincode("590006"))
     with pytest.raises(areas.AddressError, match="Belagavi district"):
         asyncio.run(areas.verify_belagavi_pincode("591999"))
+
+
+def test_pincode_must_match_selected_area(monkeypatch):
+    import areas
+
+    def response_for(pin):
+        return [{
+            "Status": "Success",
+            "PostOffice": [{
+                "Pincode": pin,
+                "District": "Belgaum",
+                "State": "Karnataka",
+                "Name": "Tilakwadi" if pin == "590006" else "Belgaum Camp",
+            }],
+        }]
+
+    monkeypatch.setattr(areas, "_lookup_pincode", response_for)
+    asyncio.run(areas.verify_belagavi_pincode_for_area("590006", "Tilakwadi"))
+    with pytest.raises(areas.AddressError, match="does not match"):
+        asyncio.run(areas.verify_belagavi_pincode_for_area("590001", "Tilakwadi"))
 
 
 @pytest.mark.parametrize("patch,msg", [

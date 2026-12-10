@@ -110,7 +110,10 @@
   {
    "name": "Rani Chennamma Nagar",
    "lat": 15.883,
-   "lng": 74.513
+   "lng": 74.513,
+   "aliases": [
+    "Ranichannamma Nagar"
+   ]
   },
   {
    "name": "Ramtirth Nagar",
@@ -145,7 +148,11 @@
   {
    "name": "Sambra (Airport Road)",
    "lat": 15.8593,
-   "lng": 74.6183
+   "lng": 74.6183,
+   "aliases": [
+    "Sambra",
+    "Airport Road"
+   ]
   }
  ]
 }
