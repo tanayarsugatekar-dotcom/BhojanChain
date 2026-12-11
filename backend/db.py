@@ -86,6 +86,55 @@ CREATE TABLE IF NOT EXISTS food_images (
 );
 CREATE INDEX IF NOT EXISTS idx_food_images_pending ON food_images(org_id, listing_id);
 
+CREATE TABLE IF NOT EXISTS listing_safety (
+    listing_id TEXT PRIMARY KEY REFERENCES listings(id) ON DELETE CASCADE,
+    packaging_intact INTEGER NOT NULL DEFAULT 0 CHECK (packaging_intact IN (0,1)),
+    clean_handling INTEGER NOT NULL DEFAULT 0 CHECK (clean_handling IN (0,1)),
+    no_visible_spoilage INTEGER NOT NULL DEFAULT 0 CHECK (no_visible_spoilage IN (0,1)),
+    temperature_c REAL
+);
+
+CREATE TABLE IF NOT EXISTS ratings (
+    id TEXT PRIMARY KEY,
+    claim_id TEXT NOT NULL REFERENCES claims(id) ON DELETE CASCADE,
+    reviewer_org_id TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE,
+    target_org_id TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE,
+    food_condition INTEGER CHECK (food_condition BETWEEN 1 AND 5),
+    listing_accuracy INTEGER CHECK (listing_accuracy BETWEEN 1 AND 5),
+    coordination INTEGER NOT NULL CHECK (coordination BETWEEN 1 AND 5),
+    comment TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    UNIQUE (claim_id, reviewer_org_id)
+);
+CREATE INDEX IF NOT EXISTS idx_ratings_target ON ratings(target_org_id);
+
+CREATE TABLE IF NOT EXISTS notifications (
+    id TEXT PRIMARY KEY,
+    org_id TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    listing_id TEXT REFERENCES listings(id) ON DELETE CASCADE,
+    claim_id TEXT REFERENCES claims(id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL,
+    read_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_notifications_org ON notifications(org_id, created_at);
+
+CREATE TABLE IF NOT EXISTS user_reports (
+    id TEXT PRIMARY KEY,
+    reporter_org_id TEXT NOT NULL REFERENCES orgs(id) ON DELETE CASCADE,
+    listing_id TEXT REFERENCES listings(id) ON DELETE CASCADE,
+    rating_id TEXT REFERENCES ratings(id) ON DELETE CASCADE,
+    reason TEXT NOT NULL CHECK (reason IN ('SAFETY_CONCERN','INACCURATE','ABUSIVE','OTHER')),
+    details TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN','REVIEWED')),
+    created_at TEXT NOT NULL,
+    reviewed_at TEXT,
+    CHECK ((listing_id IS NOT NULL AND rating_id IS NULL) OR (listing_id IS NULL AND rating_id IS NOT NULL))
+);
+CREATE INDEX IF NOT EXISTS idx_user_reports_status ON user_reports(status, created_at);
+
 CREATE TABLE IF NOT EXISTS daily_reports (
     report_date   TEXT PRIMARY KEY,
     generated_at  TEXT NOT NULL,

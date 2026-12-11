@@ -1,13 +1,9 @@
-"""Shelf-life rules for BhojanChain.
+"""Conservative handling-time guidance for BhojanChain.
 
-Hours are CONSERVATIVE food-safety guidelines, counted from the moment the food was
-cooked (cooked items) or bought/harvested (raw items):
-
-  room_h : hours it stays safe kept at normal Indian room temperature (or hot-held)
-  cold_h : hours it stays safe in a fridge / cold storage (<= 5 C)
-
-They are guidance, not a guarantee. Receivers should still check smell, look and
-texture before eating. Donors may only *shorten* a limit, never extend it.
+Hours are counted from when food was cooked, bought, or harvested. They are
+screening limits, not a food-safety determination: storage temperatures are not
+independently measured, and harmful contamination may not affect appearance or smell.
+Donors may shorten a limit, never extend it.
 """
 from dataclasses import dataclass, asdict
 from datetime import datetime, timedelta
@@ -84,9 +80,9 @@ def compute_expiry(item: FoodItem, prepared_at: datetime, storage: str,
 def freshness(minutes_left: float, total_minutes: Optional[float] = None) -> str:
     """EXPIRED | URGENT | USE_SOON | FRESH
 
-    URGENT   : 90 minutes or less of safe time left
-    USE_SOON : under 6 hours left AND less than half of the item's safe window remaining
-    FRESH    : otherwise (e.g. food just cooked, or long-life produce)
+    URGENT   : 90 minutes or less in the guidance window
+    USE_SOON : under 6 hours left AND less than half the guidance window remains
+    FRESH    : otherwise; this is a time label, not a safety certification
     """
     if minutes_left <= 0:
         return "EXPIRED"

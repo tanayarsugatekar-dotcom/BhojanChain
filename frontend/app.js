@@ -18,7 +18,80 @@ const KIND = {
   NGO: { label: 'NGO / shelter', icon: '🤝', donor: false },
   INDIVIDUAL: { label: 'Person / family in need', icon: '🙏', donor: false },
 };
-const FRESH_LABEL = { FRESH: '🟢 Fresh', USE_SOON: '🟡 Use soon', URGENT: '🔴 Use now', EXPIRED: '⚫ Expired' };
+const COPY = {
+  en: {
+    find: '🔎 Find food', share: '➕ Share food', activity: '📋 My activity',
+    network: '🤝 Nearby network', ride: '🛵 Ride cost', guide: '⏳ Shelf-life guide',
+    impact: '🌱 Our impact', location: 'Set location', notifications: 'Notifications',
+    impactTitle: 'Food rescued, together', match: 'Best match', matchScore: 'Match score', checklist: 'Donor handling checklist',
+    checklistNote: 'These are donor-reported checks, not a food-safety certification.',
+    checklistComplete: '✓ Donor checklist recorded', checklistReview: '⚠ Handling checklist incomplete',
+    checklistConfirmed: 'Donor reports intact packaging, clean handling and no visible spoilage.',
+    checklistMissing: 'Some donor handling checks were not confirmed. Review carefully before accepting.',
+    checklistDisclaimer: 'This screening is not a food-safety certification. Germs may not be visible.',
+    impactCompleted: 'Completed pickups', impactPlates: 'Plate portions recorded',
+    impactDonors: 'Donor accounts', impactReceivers: 'Receiver accounts',
+    impactRescued: 'Completed food rescued', reportIssue: 'Report issue', ratePickup: 'Rate pickup',
+    foodCondition: 'Food condition at handover', listingAccuracy: 'Listing accuracy',
+    coordination: 'Pickup coordination', feedback: 'Thank you for sharing feedback.',
+    foodAverage: 'Food condition', accuracyAverage: 'Listing accuracy',
+    language: 'Change language', impactKicker: 'BELAGAVI FOOD RESCUE',
+    impactIntro: 'Every number below comes from a pickup marked completed—not just a listing or reservation.',
+    impactEmpty: 'No completed food pickups yet.',
+    impactUnitNote: 'Quantities in kilograms, litres, and pieces are shown separately—not converted into meals or emissions.',
+    impactTransparencyTitle: 'Transparent impact reporting',
+    impactTransparencyBody: 'Only completed reservations count as rescued food. Portion totals represent listings measured in plates; other units are not converted because portion sizes vary.',
+    plateNote: 'Plate portions are counted as listed; other units are not converted.',
+    matchDisclosure: 'Suggestions use distance (65%), time-window urgency (25%) and free status (10%). They do not know recipient capacity or certify food safety.',
+    notificationIntro: 'Browser alerts work while BhojanChain is open. Background push requires a push service.',
+    enableAlerts: 'Enable browser alerts', alertsEnabled: 'Browser alerts enabled',
+    viewNearbyFood: 'View nearby food', markRead: 'Mark read', allCaughtUp: 'You are all caught up.',
+    newFoodTitle: 'New surplus food nearby', newFoodBody: 'New surplus food is available near your location.',
+    reservationTitle: 'Food reserved', reservationBody: 'A receiver reserved food from your listing.',
+    confirmedTitle: 'Reservation confirmed', confirmedBody: 'The donor confirmed your food reservation.',
+    pickedTitle: 'Food marked as picked up', pickedBody: 'The donor marked the reservation as picked up.',
+    completedTitle: 'Pickup completed', completedBody: 'The receiver marked the pickup as completed.',
+    cancelledTitle: 'Reservation cancelled', cancelledBody: 'The other participant cancelled the reservation.',
+    windowOpen: '🟢 Guidance window open', pickupSoon: '🟡 Plan pickup soon',
+    windowClosing: '🔴 Pickup window closing', windowExpired: '⚫ Guidance expired',
+  },
+  kn: {
+    find: '🔎 ಆಹಾರ ಹುಡುಕಿ', share: '➕ ಆಹಾರ ಹಂಚಿ', activity: '📋 ನನ್ನ ಚಟುವಟಿಕೆ',
+    network: '🤝 ಹತ್ತಿರದ ಜಾಲ', ride: '🛵 ಪ್ರಯಾಣ ವೆಚ್ಚ', guide: '⏳ ಆಹಾರದ ಅವಧಿ',
+    impact: '🌱 ನಮ್ಮ ಪ್ರಭಾವ', location: 'ಸ್ಥಳ ಆಯ್ಕೆ', notifications: 'ಅಧಿಸೂಚನೆಗಳು',
+    impactTitle: 'ಒಟ್ಟಾಗಿ ಆಹಾರ ಉಳಿಸೋಣ', match: 'ಉತ್ತಮ ಹೊಂದಾಣಿಕೆ', matchScore: 'ಹೊಂದಾಣಿಕೆ ಅಂಕ', checklist: 'ದಾನಿಯ ಆಹಾರ ನಿರ್ವಹಣಾ ಪರಿಶೀಲನೆ',
+    checklistNote: 'ಇವು ದಾನಿ ನೀಡಿದ ಮಾಹಿತಿಗಳು ಮಾತ್ರ; ಆಹಾರ ಸುರಕ್ಷತಾ ಪ್ರಮಾಣಪತ್ರವಲ್ಲ.',
+    checklistComplete: '✓ ದಾನಿಯ ಪರಿಶೀಲನಾ ಪಟ್ಟಿ ದಾಖಲಾಗಿದೆ', checklistReview: '⚠ ನಿರ್ವಹಣಾ ಪರಿಶೀಲನೆ ಅಪೂರ್ಣ',
+    checklistConfirmed: 'ಪ್ಯಾಕಿಂಗ್ ಅಖಂಡವಾಗಿದೆ, ಸ್ವಚ್ಛವಾಗಿ ನಿರ್ವಹಿಸಲಾಗಿದೆ ಮತ್ತು ಗೋಚರಿಸುವ ಹಾಳಾಗುವಿಕೆ ಇಲ್ಲವೆಂದು ದಾನಿ ತಿಳಿಸಿದ್ದಾರೆ.',
+    checklistMissing: 'ಕೆಲವು ನಿರ್ವಹಣಾ ಅಂಶಗಳನ್ನು ದೃಢಪಡಿಸಲಾಗಿಲ್ಲ. ಸ್ವೀಕರಿಸುವ ಮೊದಲು ಎಚ್ಚರಿಕೆಯಿಂದ ಪರಿಶೀಲಿಸಿ.',
+    checklistDisclaimer: 'ಈ ಪರಿಶೀಲನೆ ಆಹಾರ ಸುರಕ್ಷತಾ ಪ್ರಮಾಣಪತ್ರವಲ್ಲ. ಸೂಕ್ಷ್ಮಾಣುಗಳು ಕಾಣಿಸದಿರಬಹುದು.',
+    impactCompleted: 'ಪೂರ್ಣಗೊಂಡ ಆಹಾರ ಪಿಕಪ್‌ಗಳು', impactPlates: 'ದಾಖಲಾದ ತಟ್ಟೆ-ಪೋಷಣೆಗಳು',
+    impactDonors: 'ದಾನಿ ಖಾತೆಗಳು', impactReceivers: 'ಸ್ವೀಕರಿಸುವವರ ಖಾತೆಗಳು',
+    impactRescued: 'ಪೂರ್ಣಗೊಂಡ ಪಿಕಪ್‌ಗಳಲ್ಲಿ ಉಳಿಸಿದ ಆಹಾರ', reportIssue: 'ಸಮಸ್ಯೆ ವರದಿ', ratePickup: 'ಪಿಕಪ್‌ಗೆ ರೇಟಿಂಗ್ ನೀಡಿ',
+    foodCondition: 'ಹಸ್ತಾಂತರದ ಸಮಯದ ಆಹಾರದ ಸ್ಥಿತಿ', listingAccuracy: 'ಪಟ್ಟಿಯ ಮಾಹಿತಿಯ ನಿಖರತೆ',
+    coordination: 'ಪಿಕಪ್ ಸಮನ್ವಯ', feedback: 'ಪ್ರತಿಕ್ರಿಯೆ ಹಂಚಿಕೊಂಡಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದಗಳು.',
+    foodAverage: 'ಆಹಾರದ ಸ್ಥಿತಿ', accuracyAverage: 'ಪಟ್ಟಿಯ ನಿಖರತೆ',
+    language: 'ಭಾಷೆ ಬದಲಿಸಿ', impactKicker: 'ಬೆಳಗಾವಿ ಆಹಾರ ರಕ್ಷಣೆ',
+    impactIntro: 'ಕೆಳಗಿನ ಅಂಕಿಅಂಶಗಳು ಪೂರ್ಣಗೊಂಡ ಪಿಕಪ್‌ಗಳನ್ನು ಮಾತ್ರ ಎಣಿಸುತ್ತವೆ; ಪಟ್ಟಿಗಳು ಅಥವಾ ಕಾಯ್ದಿರಿಸುವಿಕೆಗಳನ್ನಲ್ಲ.',
+    impactEmpty: 'ಇನ್ನೂ ಪೂರ್ಣಗೊಂಡ ಆಹಾರ ಪಿಕಪ್‌ಗಳಿಲ್ಲ.',
+    impactUnitNote: 'ಕೆ.ಜಿ., ಲೀಟರ್ ಮತ್ತು ತುಂಡುಗಳ ಪ್ರಮಾಣವನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ ತೋರಿಸಲಾಗಿದೆ; ಊಟ ಅಥವಾ ಹೊರಸೂಸುವಿಕೆಗೆ ಪರಿವರ್ತಿಸಿಲ್ಲ.',
+    impactTransparencyTitle: 'ಪಾರದರ್ಶಕ ಪ್ರಭಾವ ವರದಿ',
+    impactTransparencyBody: 'ಪೂರ್ಣಗೊಂಡ ಕಾಯ್ದಿರಿಸುವಿಕೆಗಳನ್ನಷ್ಟೇ ಉಳಿಸಿದ ಆಹಾರವೆಂದು ಎಣಿಸುತ್ತೇವೆ. ತಟ್ಟೆಗಳಲ್ಲಿ ದಾಖಲಾದ ಪ್ರಮಾಣ ಮಾತ್ರ ತಟ್ಟೆ-ಪೋಷಣೆ; ಇತರ ಘಟಕಗಳನ್ನು ಊಟವೆಂದು ಪರಿವರ್ತಿಸುವುದಿಲ್ಲ.',
+    plateNote: 'ಪಟ್ಟಿಯಲ್ಲಿ ತಟ್ಟೆಗಳಾಗಿ ದಾಖಲಿಸಿದ ಪ್ರಮಾಣವನ್ನಷ್ಟೇ ತಟ್ಟೆ-ಪೋಷಣೆ ಎಂದು ಎಣಿಸುತ್ತೇವೆ.',
+    matchDisclosure: 'ದೂರ (65%), ಮಾರ್ಗದರ್ಶಿ ಅವಧಿಯ ತುರ್ತು (25%) ಮತ್ತು ಉಚಿತ ಸ್ಥಿತಿ (10%) ಆಧರಿಸಿದ ಸಲಹೆಗಳು. ಸ್ವೀಕರಿಸುವವರ ಸಾಮರ್ಥ್ಯ ಅಥವಾ ಆಹಾರ ಸುರಕ್ಷತೆ ಇದರಿಂದ ದೃಢವಾಗುವುದಿಲ್ಲ.',
+    notificationIntro: 'BhojanChain ತೆರೆದಿರುವಾಗ ಬ್ರೌಸರ್ ಎಚ್ಚರಿಕೆಗಳು ಬರುತ್ತವೆ. ಹಿನ್ನೆಲೆ ಪುಷ್‌ಗೆ ಪ್ರತ್ಯೇಕ ಸೇವೆ ಅಗತ್ಯ.',
+    enableAlerts: 'ಬ್ರೌಸರ್ ಎಚ್ಚರಿಕೆಗಳನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ', alertsEnabled: 'ಬ್ರೌಸರ್ ಎಚ್ಚರಿಕೆಗಳು ಸಕ್ರಿಯ',
+    viewNearbyFood: 'ಹತ್ತಿರದ ಆಹಾರ ನೋಡಿ', markRead: 'ಓದಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ', allCaughtUp: 'ಹೊಸ ಅಧಿಸೂಚನೆಗಳಿಲ್ಲ.',
+    newFoodTitle: 'ಹತ್ತಿರ ಹೆಚ್ಚುವರಿ ಆಹಾರ ಲಭ್ಯ', newFoodBody: 'ನಿಮ್ಮ ಪ್ರದೇಶದ ಬಳಿ ಹೊಸ ಆಹಾರ ಪಟ್ಟಿ ಲಭ್ಯವಿದೆ.',
+    reservationTitle: 'ಆಹಾರ ಕಾಯ್ದಿರಿಸಲಾಗಿದೆ', reservationBody: 'ಸ್ವೀಕರಿಸುವವರು ನಿಮ್ಮ ಪಟ್ಟಿಯ ಆಹಾರ ಕಾಯ್ದಿರಿಸಿದ್ದಾರೆ.',
+    confirmedTitle: 'ಕಾಯ್ದಿರಿಸುವಿಕೆ ದೃಢವಾಗಿದೆ', confirmedBody: 'ದಾನಿ ನಿಮ್ಮ ಆಹಾರ ಕಾಯ್ದಿರಿಸುವಿಕೆಯನ್ನು ದೃಢಪಡಿಸಿದ್ದಾರೆ.',
+    pickedTitle: 'ಆಹಾರ ಪಿಕಪ್ ಎಂದು ಗುರುತಿಸಲಾಗಿದೆ', pickedBody: 'ದಾನಿ ಕಾಯ್ದಿರಿಸುವಿಕೆಯನ್ನು ಪಿಕಪ್ ಎಂದು ಗುರುತಿಸಿದ್ದಾರೆ.',
+    completedTitle: 'ಪಿಕಪ್ ಪೂರ್ಣಗೊಂಡಿದೆ', completedBody: 'ಸ್ವೀಕರಿಸುವವರು ಪಿಕಪ್ ಪೂರ್ಣಗೊಂಡಿದೆ ಎಂದು ಗುರುತಿಸಿದ್ದಾರೆ.',
+    cancelledTitle: 'ಕಾಯ್ದಿರಿಸುವಿಕೆ ರದ್ದಾಗಿದೆ', cancelledBody: 'ಇನ್ನೊಬ್ಬ ಭಾಗವಹಿಸಿದವರು ಕಾಯ್ದಿರಿಸುವಿಕೆಯನ್ನು ರದ್ದುಗೊಳಿಸಿದ್ದಾರೆ.',
+    windowOpen: '🟢 ಮಾರ್ಗದರ್ಶಿ ಅವಧಿ ಚಾಲ್ತಿಯಲ್ಲಿದೆ', pickupSoon: '🟡 ಪಿಕಪ್ ಬೇಗ ಯೋಜಿಸಿ',
+    windowClosing: '🔴 ಪಿಕಪ್ ಅವಧಿ ಮುಗಿಯುತ್ತಿದೆ', windowExpired: '⚫ ಮಾರ್ಗದರ್ಶಿ ಅವಧಿ ಮುಗಿದಿದೆ',
+  },
+};
 
 const S = {
   catalog: null,
@@ -26,13 +99,37 @@ const S = {
   ride: { from: '', to: '', kg: 20 },
   me: store.get('bc_me', null),
   admin: store.get('bc_admin', null),
+  language: store.get('bc_language', 'en'),
   theme: store.get('bc_theme', null),
   loc: store.get('bc_loc', null),
   tab: 'find',
   f: { radius: 10, group: '', veg: false, free: false, sort: 'auto' },
   net: { kind: '', radius: 15 },
   routeSelection: [],
+  notificationCount: 0,
+  notificationItems: [],
+  notificationsInitialized: false,
+  seenNotifications: new Set(),
+  notificationError: '',
+  offlineListings: false,
 };
+const t = key => COPY[S.language]?.[key] || COPY.en[key] || key;
+function notificationText(item) {
+  if (S.language === 'en') return { title: item.title, body: item.body };
+  const keys = {
+    NEW_LISTING: ['newFoodTitle', 'newFoodBody'],
+    NEW_RESERVATION: ['reservationTitle', 'reservationBody'],
+    CLAIM_CONFIRM: ['confirmedTitle', 'confirmedBody'],
+    CLAIM_PICKUP: ['pickedTitle', 'pickedBody'],
+    CLAIM_COMPLETE: ['completedTitle', 'completedBody'],
+    CLAIM_CANCEL: ['cancelledTitle', 'cancelledBody'],
+  }[item.kind];
+  return keys ? { title: t(keys[0]), body: t(keys[1]) } : { title: item.title, body: item.body };
+}
+const freshnessLabel = status => ({
+  FRESH: t('windowOpen'), USE_SOON: t('pickupSoon'),
+  URGENT: t('windowClosing'), EXPIRED: t('windowExpired'),
+}[status] || t('windowExpired'));
 
 /* ------------------------------------------------------------ helpers */
 async function api(path, opts = {}) {
@@ -252,8 +349,109 @@ function closeDlg() {
 dlg.addEventListener('click', e => { if (e.target === dlg) closeDlg(); });
 
 function updateHeader() {
-  $('#locLabel').textContent = S.loc ? S.loc.label : 'Set location';
+  $('#locLabel').textContent = S.loc ? S.loc.label : t('location');
   $('#meLabel').textContent = S.me ? `${KIND[S.me.kind].icon} ${S.me.name}` : 'Log in / Sign up';
+  $('#languageBtn').textContent = S.language === 'en' ? 'ಕನ್ನಡ' : 'English';
+  $('#languageBtn').setAttribute('aria-label', t('language'));
+  $('#notificationsBtn').title = t('notifications');
+  $('#notificationsBtn').setAttribute('aria-label', t('notifications'));
+  const count = $('#notificationCount');
+  count.textContent = String(S.notificationCount);
+  count.hidden = !S.notificationCount;
+  document.documentElement.lang = S.language === 'kn' ? 'kn' : 'en';
+  const tabs = {
+    find: t('find'), share: t('share'), activity: t('activity'),
+    network: t('network'), ride: t('ride'), guide: t('guide'), impact: t('impact'),
+  };
+  $$('#tabs [data-tab]').forEach(button => { button.textContent = tabs[button.dataset.tab]; });
+}
+$('#languageBtn').onclick = () => {
+  S.language = S.language === 'en' ? 'kn' : 'en';
+  store.set('bc_language', S.language);
+  updateHeader();
+  render();
+};
+$('#notificationsBtn').onclick = openNotifications;
+async function refreshNotifications() {
+  if (!S.me) {
+    S.notificationItems = [];
+    S.notificationCount = 0;
+    updateHeader();
+    return;
+  }
+  const result = await api(`/orgs/${encodeURIComponent(S.me.id)}/notifications`);
+  const items = result.items || [];
+  if (!S.notificationsInitialized) {
+    S.seenNotifications = new Set(items.map(item => item.id));
+    S.notificationsInitialized = true;
+  } else {
+    for (const item of items) {
+      if (!S.seenNotifications.has(item.id) && 'Notification' in window && Notification.permission === 'granted') {
+        const message = notificationText(item);
+        const notice = new Notification(message.title, { body: message.body, icon: '/icon-192.png' });
+        notice.onclick = () => window.focus();
+      }
+      S.seenNotifications.add(item.id);
+    }
+  }
+  S.notificationItems = items;
+  S.notificationCount = result.unread_count || 0;
+  S.notificationError = '';
+  updateHeader();
+}
+async function openNotifications() {
+  if (!S.me) return openLogin();
+  try {
+    await refreshNotifications();
+    const b = openDlg(`<h2>🔔 ${esc(t('notifications'))}</h2>
+      <div class="row wrap notification-controls"><p class="hint">${esc(t('notificationIntro'))}</p>
+        <button class="btn ghost sm" id="enableAlerts">${'Notification' in window && Notification.permission === 'granted' ? esc(t('alertsEnabled')) : esc(t('enableAlerts'))}</button>
+      </div>
+      <div class="notification-list">${S.notificationItems.length ? S.notificationItems.map(item => {
+        const message = notificationText(item);
+        return `<article class="notification-item ${item.read_at ? '' : 'unread'}">
+        <div class="row"><b>${esc(message.title)}</b><span class="hint">${esc(new Date(item.created_at).toLocaleString())}</span></div>
+        <p class="small">${esc(message.body)}</p>
+        <div class="row wrap">
+          ${item.listing_id ? `<button class="btn ghost sm" data-view-food="${esc(item.id)}">${esc(t('viewNearbyFood'))}</button>` : ''}
+          ${!item.read_at ? `<button class="btn ghost sm" data-read-notification="${esc(item.id)}">${esc(t('markRead'))}</button>` : `<span class="hint">${esc(t('markRead'))}</span>`}
+        </div></article>`;
+      }).join('') : `<p class="empty">${esc(t('allCaughtUp'))}</p>`}</div>
+      <p style="text-align:right;margin-bottom:0"><button class="btn" id="closeNotifications">Done</button></p>`);
+    $('#closeNotifications', b).onclick = closeDlg;
+    $('#enableAlerts', b).onclick = async () => {
+      if (!('Notification' in window)) return toast('This browser does not support desktop notifications.', true);
+      try {
+        const permission = await Notification.requestPermission();
+        toast(permission === 'granted' ? 'Browser alerts enabled while the app is open.' : 'Browser notification permission was not granted.', permission !== 'granted');
+        renderNotificationDialog();
+      } catch (error) {
+        toast(`Could not enable browser alerts: ${error.message}`, true);
+      }
+    };
+    $$('[data-read-notification]', b).forEach(button => button.onclick = async () => {
+      try {
+        await api(`/orgs/${encodeURIComponent(S.me.id)}/notifications/${encodeURIComponent(button.dataset.readNotification)}/read`, { method: 'PUT' });
+        await refreshNotifications();
+        renderNotificationDialog();
+      } catch (error) { toast(error.message, true); }
+    });
+    $$('[data-view-food]', b).forEach(button => button.onclick = async () => {
+      try {
+        await api(`/orgs/${encodeURIComponent(S.me.id)}/notifications/${encodeURIComponent(button.dataset.viewFood)}/read`, { method: 'PUT' });
+        await refreshNotifications();
+        closeDlg();
+        S.tab = 'find'; syncTabs(); render();
+      } catch (error) { toast(error.message, true); }
+    });
+  } catch (error) {
+    toast(error.message, true);
+  }
+}
+function renderNotificationDialog() {
+  const b = $('#dlgBody');
+  if (!dlg.open || !b) return;
+  openNotifications();
 }
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
@@ -277,16 +475,27 @@ function freshHTML(l) {
   const pct = Math.max(0, Math.min(100, (mins / Math.max(1, l.total_shelf_minutes)) * 100));
   const storage = l.storage === 'COLD' ? '❄️ kept cold' : '🌡️ room temp / hot-held';
   return `<div class="fresh ${cls}" data-exp="${esc(l.expires_at)}" data-total="${l.total_shelf_minutes}">
-    <div class="t"><span class="lbl">${FRESH_LABEL[cls]}</span><span class="left">${mins > 0 ? fmtDur(mins) + ' of safe time left' : 'Past safe time'}</span></div>
+    <div class="t"><span class="lbl">${freshnessLabel(cls)}</span><span class="left">${mins > 0 ? fmtDur(mins) + ' of guidance window left' : 'Past guidance window'}</span></div>
     <div class="bar"><i style="width:${pct}%"></i></div>
-    <div class="hint">Safe to eat until <b>${esc(clock(l.expires_at))}</b> · ${storage}</div></div>`;
+    <div class="hint">Handling guidance expires <b>${esc(clock(l.expires_at))}</b> · ${storage}</div></div>`;
+}
+function safetyScreenHTML(l) {
+  const screen = l.safety_screening;
+  if (!screen) return '';
+  const complete = screen.status === 'CHECKLIST_RECORDED';
+  return `<div class="safety-note ${complete ? 'complete' : 'review'}">
+    <b>${complete ? t('checklistComplete') : t('checklistReview')}</b>
+    <div class="hint">${complete ? t('checklistConfirmed') : t('checklistMissing')}
+      ${screen.temperature_c != null ? `<br>Donor-reported temperature: ${esc(screen.temperature_c)}°C (not independently verified).` : ''}
+    </div><span class="hint">${t('checklistDisclaimer')}</span>
+  </div>`;
 }
 function tick() {
   $$('.fresh[data-exp]').forEach(el => {
     const mins = minsLeft(el.dataset.exp), total = +el.dataset.total, cls = freshClass(mins, total);
     el.className = `fresh ${cls}`;
-    $('.lbl', el).textContent = FRESH_LABEL[cls];
-    $('.left', el).textContent = mins > 0 ? fmtDur(mins) + ' of safe time left' : 'Past safe time';
+    $('.lbl', el).textContent = freshnessLabel(cls);
+    $('.left', el).textContent = mins > 0 ? fmtDur(mins) + ' of guidance window left' : 'Past guidance window';
     $('.bar i', el).style.width = Math.max(0, Math.min(100, mins / Math.max(1, total) * 100)) + '%';
     if (mins <= 0) $$('[data-reserve]', el.closest('.card')).forEach(b => { b.disabled = true; b.textContent = 'Expired'; });
   });
@@ -376,6 +585,8 @@ function openSignup() {
 }
 function startSession(o, area) {
   S.me = { id: o.id, token: o.token, name: o.name, kind: o.kind, phone: o.phone, lat: o.lat, lng: o.lng, area: o.area || area || '', pincode: o.pincode || '', address: o.address, must_change_password: Boolean(o.must_change_password) }; store.set('bc_me', S.me);
+  S.notificationsInitialized = false;
+  S.seenNotifications = new Set();
   if (!S.loc) { S.loc = { lat: o.lat, lng: o.lng, label: area || (nearestArea(o.lat, o.lng) || { area: { name: 'Belagavi' } }).area.name }; store.set('bc_loc', S.loc); }
 }
 function openLogin() {
@@ -516,6 +727,9 @@ function openProfile() {
   if ($('#adminPanel', b)) $('#adminPanel', b).onclick = openAdminPanel;
   $('#out', b).onclick = () => {
     S.me = null; store.del('bc_me');
+    S.notificationsInitialized = false;
+    S.notificationItems = [];
+    S.notificationCount = 0;
     S.loc = null; store.del('bc_loc');
     updateHeader(); closeDlg(); render(); toast('Logged out; choose your location');
     openLoc();
@@ -543,11 +757,12 @@ function openAdminLogin() {
 async function openAdminPanel(period = 'daily') {
   if (!S.admin) return openAdminLogin();
   try {
-    const [accounts, reports, analytics, catalog] = await Promise.all([
+    const [accounts, reports, analytics, catalog, flags] = await Promise.all([
       api('/admin/accounts'),
       api('/admin/reports'),
       api(`/admin/analytics?period=${encodeURIComponent(period)}`),
       api('/catalog'),
+      api('/admin/flags'),
     ]);
     const totalQuantity = analytics.summary.quantity_rescued_by_unit
       .map(item => `${num(item.quantity)} ${esc(item.unit)}`).join(' · ') || '0';
@@ -592,6 +807,14 @@ async function openAdminPanel(period = 'daily') {
             Reservations: ${r.reservations} · Picked up: ${r.picked_up} · Cancelled: ${r.cancelled}</div>
           <button class="btn ghost sm" data-report-download="${esc(r.report_date)}">Download daily CSV</button></div>`).join('') || '<p class="muted">No daily snapshots yet.</p>'}
       </div>
+      <h3>Safety and trust reports (${flags.filter(flag => flag.status === 'OPEN').length} open)</h3>
+      <div class="admin-accounts">
+        ${flags.map(flag => `<article class="card moderation-item"><div class="row wrap"><b>${esc(flag.subject_title)}</b><span class="badge ${flag.status === 'OPEN' ? 'badge-warning' : ''}">${esc(flag.status)}</span></div>
+          <div class="hint">Reported by ${esc(flag.reporter_name)} · ${esc(flag.reason)} · ${esc(new Date(flag.created_at).toLocaleString())}</div>
+          ${flag.rating_comment ? `<blockquote class="small">${esc(flag.rating_comment)}</blockquote>` : ''}
+          ${flag.details ? `<p class="small">${esc(flag.details)}</p>` : ''}
+          ${flag.status === 'OPEN' ? `<button class="btn ghost sm" data-resolve-flag="${esc(flag.id)}">Mark reviewed</button>` : ''}</article>`).join('') || '<p class="muted">No reports.</p>'}
+      </div>
       <h3>Account management</h3>
       <div class="admin-accounts">
         ${accounts.map(a => `<div class="card" style="margin:8px 0"><b>${esc(a.name)}</b> · ${esc(KIND[a.kind]?.label || a.kind)}
@@ -606,6 +829,13 @@ async function openAdminPanel(period = 'daily') {
     $$('[data-report-download]', b).forEach(btn => btn.onclick = () => {
       const report = reports.find(r => r.report_date === btn.dataset.reportDownload);
       if (report) downloadDailyReportCsv(report);
+    });
+    $$('[data-resolve-flag]', b).forEach(btn => btn.onclick = async () => {
+      try {
+        await api(`/admin/flags/${encodeURIComponent(btn.dataset.resolveFlag)}/resolve`, { method: 'POST' });
+        toast('Report marked reviewed.');
+        await openAdminPanel(period);
+      } catch (error) { toast(error.message, true); }
     });
     $$('[data-delete]', b).forEach(btn => btn.onclick = async () => {
       if (!confirm(`Delete ${btn.dataset.name} and their listings and claims?`)) return;
@@ -643,7 +873,10 @@ async function render(silent = false) {
   const seq = ++renderSeq, v = $('#view');
   if (!silent) v.innerHTML = '<p class="empty">Loading…</p>';
   try {
-    const html = await ({ find: viewFind, share: viewShare, activity: viewActivity, network: viewNetwork, ride: viewRide, guide: viewGuide }[S.tab])(v);
+    const html = await ({
+      find: viewFind, share: viewShare, activity: viewActivity, network: viewNetwork,
+      ride: viewRide, guide: viewGuide, impact: viewImpact,
+    }[S.tab])(v);
     if (seq !== renderSeq) return; // a newer render started
     if (silent && v.contains(document.activeElement) && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) { afterHook = null; return; } // never disturb typing
     if (typeof html === 'string') v.innerHTML = html;
@@ -713,18 +946,61 @@ function listingCard(l, { mine = false, routeSelection = false } = {}) {
       <div><h3 class="ttl">${esc(l.title)}</h3><div class="muted small">${k.icon} ${esc(l.donor_name)}${dist ? ' · ' + dist : ''}</div></div></div>${priceHTML(l)}</div>
     <div class="badges"><span class="badge ${l.group === 'COOKED' ? 'cooked' : ''}">${l.group === 'COOKED' ? '🍲 Cooked' : '🥬 Raw'}</span>
       <span class="badge ${l.is_veg ? 'veg' : 'nonveg'}">${l.is_veg ? '● Veg' : '● Non-veg'}</span>
-      <span class="badge">${num(l.quantity_left)} ${esc(l.unit)} left</span></div>
+      <span class="badge">${num(l.quantity_left)} ${esc(l.unit)} left</span>
+      ${l.donor_rating_count ? `<button type="button" class="badge rating-badge" data-show-ratings="${esc(l.org_id)}" data-org-name="${esc(l.donor_name)}">⭐ ${l.donor_rating.toFixed(1)} ${esc(t('coordination'))} · ${l.donor_rating_count}</button>` : '<span class="badge">New donor</span>'}
+      ${l.match_score != null ? `<span class="badge match-badge">${esc(t('matchScore'))} · ${l.match_score}</span>` : ''}</div>
+    ${l.donor_rating_count ? `<p class="hint rating-details">${esc(t('foodAverage'))} ${l.food_condition_rating?.toFixed(1) ?? '—'}/5 · ${esc(t('accuracyAverage'))} ${l.listing_accuracy_rating?.toFixed(1) ?? '—'}/5</p>` : ''}
+    ${l.match_reasons?.length ? `<p class="hint match-reasons">${l.match_reasons.map(esc).join(' · ')}</p>` : ''}
     ${l.description ? `<div class="small">${esc(l.description)}</div>` : ''}
     ${freshHTML(l)}
+    ${safetyScreenHTML(l)}
     <div class="row wrap"><span class="hint">${esc(l.address || '')}</span>
       ${routeSelection ? `<label class="pill route-select"><input type="checkbox" data-route-select="${esc(l.id)}" ${S.routeSelection.includes(l.id) ? 'checked' : ''} ${!S.routeSelection.includes(l.id) && S.routeSelection.length >= 8 ? 'disabled' : ''}> Add pickup</label>` : ''}
-      ${mine ? '' : `<button class="btn" data-reserve="${esc(l.id)}" ${minsLeft(l.expires_at) <= 0 ? 'disabled' : ''}>${l.is_free ? 'Reserve free' : 'Reserve'}</button>`}</div>
+      ${mine ? '' : `<div class="row wrap">      <button class="btn ghost sm" data-report-listing="${esc(l.id)}">${esc(t('reportIssue'))}</button>
+        <button class="btn" data-reserve="${esc(l.id)}" ${minsLeft(l.expires_at) <= 0 || S.offlineListings ? 'disabled' : ''}>${S.offlineListings ? 'Offline · view only' : l.is_free ? 'Reserve free' : 'Reserve'}</button></div>`}</div>
   </article>`;
+}
+function routeMapHTML(result) {
+  const coordinates = result.geometry?.coordinates;
+  if (!Array.isArray(coordinates) || coordinates.length < 2) {
+    return '<div class="route-map-empty">Road geometry is unavailable. Use the ordered pickup list below.</div>';
+  }
+  const points = coordinates.filter(point => Array.isArray(point) && point.length >= 2
+    && Number.isFinite(point[0]) && Number.isFinite(point[1]));
+  if (points.length < 2) return '<div class="route-map-empty">Road geometry is unavailable. Use the ordered pickup list below.</div>';
+  const bounds = { minLng: Infinity, maxLng: -Infinity, minLat: Infinity, maxLat: -Infinity };
+  for (const point of points) {
+    bounds.minLng = Math.min(bounds.minLng, point[0]);
+    bounds.maxLng = Math.max(bounds.maxLng, point[0]);
+    bounds.minLat = Math.min(bounds.minLat, point[1]);
+    bounds.maxLat = Math.max(bounds.maxLat, point[1]);
+  }
+  const { minLng, maxLng, minLat, maxLat } = bounds;
+  const width = 720, height = 280, padding = 28;
+  const x = lng => padding + (lng - minLng) / Math.max(0.00001, maxLng - minLng) * (width - padding * 2);
+  const y = lat => height - padding - (lat - minLat) / Math.max(0.00001, maxLat - minLat) * (height - padding * 2);
+  const stride = Math.max(1, Math.ceil(points.length / 500));
+  const path = points.filter((_, index) => index % stride === 0 || index === points.length - 1)
+    .map(point => `${x(point[0]).toFixed(1)},${y(point[1]).toFixed(1)}`).join(' ');
+  const markers = [
+    { ...result.destination, order: 'D' },
+    ...result.stops.map(stop => ({ ...stop, order: stop.order })),
+    { ...result.destination, order: 'D' },
+  ].map(stop => `<g><circle cx="${x(stop.lng).toFixed(1)}" cy="${y(stop.lat).toFixed(1)}" r="13" class="route-marker"></circle>
+    <text x="${x(stop.lng).toFixed(1)}" y="${(y(stop.lat) + 4).toFixed(1)}" text-anchor="middle" class="route-marker-label">${esc(stop.order)}</text></g>`).join('');
+  const waypoints = result.stops.map(stop => `${stop.lat},${stop.lng}`).join('%7C');
+  const destination = `${result.destination.lat},${result.destination.lng}`;
+  const maps = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(destination)}&destination=${encodeURIComponent(destination)}${waypoints ? `&waypoints=${waypoints}` : ''}&travelmode=driving`;
+  return `<div class="route-map-wrap"><svg class="route-map" viewBox="0 0 ${width} ${height}" role="img" aria-label="Optimized route map showing pickup sequence">
+    <polyline points="${path}" class="route-line"></polyline>${markers}</svg></div>
+    <p class="hint">Schematic route from road geometry; markers show the optimized visiting order.</p>
+    <a class="btn ghost sm" href="${maps}" target="_blank" rel="noopener noreferrer">Open turn-by-turn directions in Google Maps</a>`;
 }
 function openOptimizedRoute(result) {
   const b = openDlg(`<h2>Optimized food pickup route</h2>
     <p class="muted small">Start and final drop-off: ${esc(result.destination.name)} · ${esc(result.destination.address || '')}</p>
     <p class="preview" id="routePlanSummary"></p>
+    ${routeMapHTML(result)}
     <h3>Visiting order</h3>
     <ol class="route-stops">${result.stops.map(stop => `<li>${foodImageHTML(stop.image_id, stop.title)}<b>${esc(stop.title)}</b> · ${esc(stop.donor_name)}<br><span class="hint">${esc(stop.address || '')}</span></li>`).join('')}
       <li><b>Final drop-off:</b> ${esc(result.destination.name)} · ${esc(result.destination.address || '')}</li></ol>
@@ -738,6 +1014,63 @@ function openOptimizedRoute(result) {
   $('#routePlanSummary', b).textContent = result.geometry_available
     ? `Optimized visiting order · ${distance}${duration}.`
     : `${distance}${duration}. ${result.geometry_message || 'Road route details are unavailable.'}`;
+}
+async function openRatings(orgId, orgName) {
+  try {
+    const ratings = await api(`/orgs/${encodeURIComponent(orgId)}/ratings`);
+    const b = openDlg(`<h2>⭐ Pickup ratings</h2><p class="muted small">${esc(orgName)} · Reviewer identities are not shown.</p>
+      <div class="rating-reviews">${ratings.length ? ratings.map(rating => `<article class="card">
+        <div class="row wrap"><b>Coordination ${rating.coordination}/5</b><span class="hint">${esc(new Date(rating.created_at).toLocaleDateString())}</span></div>
+        <div class="hint">Food condition ${rating.food_condition ?? '—'}/5 · Listing accuracy ${rating.listing_accuracy ?? '—'}/5</div>
+        ${rating.comment ? `<p class="small">${esc(rating.comment)}</p>` : ''}
+        <button class="btn ghost sm" data-report-rating="${esc(rating.id)}">Report review</button>
+      </article>`).join('') : '<p class="empty">No pickup ratings yet.</p>'}</div>
+      <p class="hint">Ratings are opinions about completed pickups, not evidence that food is safe.</p>
+      <p style="text-align:right;margin-bottom:0"><button class="btn ghost" id="closeRatings">Close</button></p>`);
+    $('#closeRatings', b).onclick = closeDlg;
+    $$('[data-report-rating]', b).forEach(button => button.onclick = () => {
+      const ratingId = button.dataset.reportRating;
+      openReportForm('RATING', ratingId, `Review for ${orgName}`);
+    });
+  } catch (error) {
+    toast(error.message, true);
+  }
+}
+function openReportForm(subjectType, subjectId, subjectTitle) {
+  if (!S.me) return openLogin();
+  const isRating = subjectType === 'RATING';
+  const b = openDlg(`<h2>${isRating ? 'Report a review' : 'Report a listing issue'}</h2>
+    <p class="muted small">${esc(subjectTitle)}</p>
+    <form id="reportForm">
+      <div class="f"><label for="reportReason">What is the concern?</label><select id="reportReason" required>
+        ${isRating ? '<option value="ABUSIVE">Abusive or inappropriate review</option><option value="OTHER">Other concern</option>' : '<option value="SAFETY_CONCERN">Food handling or safety concern</option><option value="INACCURATE">Listing information is inaccurate</option><option value="OTHER">Other concern</option>'}
+      </select></div>
+      <div class="f"><label for="reportDetails">Details (optional)</label><textarea id="reportDetails" maxlength="500" rows="3" placeholder="Describe the issue so the team can review it."></textarea></div>
+      <p class="hint">A report is sent to the administrator for review. It does not automatically label food unsafe.</p>
+      <div class="row"><button type="button" class="btn ghost" id="cancelReport">Cancel</button><button class="btn danger" id="submitReport">Send report</button></div>
+    </form>`);
+  $('#cancelReport', b).onclick = closeDlg;
+  $('#reportForm', b).onsubmit = async event => {
+    event.preventDefault();
+    const submit = $('#submitReport', b);
+    submit.disabled = true;
+    try {
+      await api(`/orgs/${encodeURIComponent(S.me.id)}/reports`, {
+        method: 'POST',
+        body: JSON.stringify({
+          subject_type: subjectType,
+          subject_id: subjectId,
+          reason: $('#reportReason', b).value,
+          details: $('#reportDetails', b).value.trim(),
+        }),
+      });
+      closeDlg();
+      toast('Report sent to the administrator for review.');
+    } catch (error) {
+      toast(error.message, true);
+      submit.disabled = false;
+    }
+  };
 }
 async function requestOptimizedRoute() {
   if (!S.me || S.me.kind !== 'NGO') return toast('Sign in with an NGO profile to plan pickups.', true);
@@ -778,6 +1111,13 @@ async function openEditListing(listing) {
         <div class="f"><label for="editMarket">Market price (₹, optional)</label><input id="editMarket" type="number" min="0" max="100000" step="any" value="${listing.market_price_per_unit ?? ''}"></div></div>
       <div class="cols"><div class="f"><label for="editStorage">Storage</label><select id="editStorage"><option value="ROOM" ${listing.storage === 'ROOM' ? 'selected' : ''}>Room temperature / hot-held</option><option value="COLD" ${listing.storage === 'COLD' ? 'selected' : ''}>Refrigerated / cold</option></select></div>
         <div class="f"><label for="editPrepared">Cooked / bought at</label><input id="editPrepared" type="datetime-local" value="${prepared}" required></div></div>
+      <fieldset class="safety-fields"><legend>${esc(t('checklist'))}</legend>
+        <label><input id="editPackaging" type="checkbox" ${listing.safety_screening?.packaging_intact ? 'checked' : ''} required> Packaging is intact</label>
+        <label><input id="editHandling" type="checkbox" ${listing.safety_screening?.clean_handling ? 'checked' : ''} required> Handled and packed hygienically</label>
+        <label><input id="editVisual" type="checkbox" ${listing.safety_screening?.no_visible_spoilage ? 'checked' : ''} required> No visible spoilage or contamination</label>
+        <div class="f"><label for="editTemperature">Temperature reading in °C (optional; reported only)</label><input id="editTemperature" type="number" min="-50" max="100" step="0.1" value="${listing.safety_screening?.temperature_c ?? ''}"></div>
+        <p class="hint">${esc(t('checklistNote'))}</p>
+      </fieldset>
       <div class="cols"><div class="f"><label for="editOverride">Safe-hours limit (optional; may only shorten)</label><input id="editOverride" type="number" min="0.25" step="0.25" value="${override}"></div>
         <div class="f"><label><input id="editVeg" type="checkbox" ${listing.is_veg ? 'checked' : ''} style="width:auto"> Vegetarian</label></div></div>
       <p class="hint">Already reserved or picked-up quantity cannot be removed.</p>
@@ -814,6 +1154,10 @@ async function openEditListing(listing) {
         prepared_at: new Date($('#editPrepared', b).value).toISOString(),
         safe_hours_override: $('#editOverride', b).value ? +$('#editOverride', b).value : null,
         is_veg: $('#editVeg', b).checked,
+        packaging_intact: $('#editPackaging', b).checked,
+        clean_handling: $('#editHandling', b).checked,
+        no_visible_spoilage: $('#editVisual', b).checked,
+        temperature_c: $('#editTemperature', b).value === '' ? null : +$('#editTemperature', b).value,
         image_id: $('#removeImage', b)?.checked ? null : (stagedImageId || listing.image_id || null),
       };
       if (!currentItem) throw new Error('Choose a valid food type.');
@@ -832,12 +1176,39 @@ async function openEditListing(listing) {
 }
 async function viewFind() {
   const f = S.f, p = new URLSearchParams();
+  const receiver = S.me && ['NGO', 'INDIVIDUAL'].includes(S.me.kind);
+  const sortMode = receiver && f.sort === 'auto' ? 'match' : f.sort;
   if (S.loc) { p.set('lat', S.loc.lat); p.set('lng', S.loc.lng); p.set('radius_km', f.radius); }
   if (f.group) p.set('group', f.group);
   if (f.veg) p.set('veg_only', '1');
   if (f.free) p.set('free_only', '1');
-  p.set('sort', S.loc ? f.sort : 'soonest');
-  const list = await api('/listings?' + p);
+  p.set('sort', S.loc ? (sortMode === 'soonest' ? 'soonest' : 'auto') : 'soonest');
+  let list;
+  try {
+    list = await api('/listings?' + p);
+    S.offlineListings = false;
+    store.set('bc_find_cache', {
+      label: S.loc?.label || '',
+      items: list,
+      saved_at: Date.now(),
+    });
+  } catch (error) {
+    const cached = store.get('bc_find_cache', null);
+    if (!cached || cached.label !== (S.loc?.label || '')
+      || (navigator.onLine && !error.message.includes('Cannot reach the server'))) throw error;
+    list = cached.items.filter(item => (!f.group || item.group === f.group)
+      && (item.distance_km == null || item.distance_km <= f.radius)
+      && (!f.veg || item.is_veg) && (!f.free || item.is_free));
+    S.offlineListings = true;
+    S.offlineCacheAge = Date.now() - cached.saved_at;
+  }
+  if (receiver && sortMode === 'match' && !S.offlineListings) {
+    const matches = await api(`/orgs/${encodeURIComponent(S.me.id)}/recommendations?radius_km=${encodeURIComponent(f.radius)}`);
+    const matching = new Map(matches.map(item => [item.id, item]));
+    list = list.map(item => matching.has(item.id) ? { ...item, ...matching.get(item.id) } : item)
+      .sort((a, b) => (b.match_score ?? -1) - (a.match_score ?? -1)
+        || a.minutes_left - b.minutes_left);
+  }
   const canPlanRoute = S.me?.kind === 'NGO';
   afterHook = () => {
     const v = $('#view');
@@ -846,6 +1217,13 @@ async function viewFind() {
     });
     const sl = $('#setLoc', v); if (sl) sl.onclick = () => openLoc();
     $$('[data-reserve]', v).forEach(b => b.onclick = () => openReserve(list.find(x => x.id === b.dataset.reserve)));
+    $$('[data-report-listing]', v).forEach(button => button.onclick = () => {
+      const listing = list.find(item => item.id === button.dataset.reportListing);
+      if (listing) openReportForm('LISTING', listing.id, listing.title);
+    });
+    $$('[data-show-ratings]', v).forEach(button => button.onclick = () => {
+      openRatings(button.dataset.showRatings, button.dataset.orgName);
+    });
     $$('[data-route-select]', v).forEach(input => input.onchange = () => {
       const id = input.dataset.routeSelect;
       if (input.checked && !S.routeSelection.includes(id)) {
@@ -863,16 +1241,18 @@ async function viewFind() {
     const ds = $('#signupNow', v); if (ds) ds.onclick = openSignup;
   };
   const opt = (val, cur, txt) => `<option value="${val}" ${String(val) === String(cur) ? 'selected' : ''}>${txt}</option>`;
-  return `${S.loc ? '' : `<div class="banner">📍 <b>Set your location</b> to see food near you, sorted by distance. <button class="btn sm" id="setLoc" style="margin-left:6px">Set location</button></div>`}
+  return `  ${S.offlineListings ? `<div class="banner offline-banner">📴 Offline view · showing saved listings from ${new Date(Date.now() - S.offlineCacheAge).toLocaleString()}. Reservations and changes need a connection.</div>` : ''}
+  ${receiver && sortMode === 'match' && !S.offlineListings ? `<div class="banner info">${esc(t('matchDisclosure'))}</div>` : ''}
+    ${S.loc ? '' : `<div class="banner">📍 <b>Set your location</b> to see food near you, sorted by distance. <button class="btn sm" id="setLoc" style="margin-left:6px">Set location</button></div>`}
     ${S.me ? '' : `<div class="banner info">🙋 Reserving food needs a free profile (NGO or person in need). Have surplus to give? Sign up as a market vendor, wedding venue or restaurant. <button class="btn sm" id="signupNow" style="margin-left:6px">Sign up</button></div>`}
     <div class="filters">
       ${S.loc ? `<select data-f="radius" aria-label="Distance">${[2, 5, 10, 25, 50].map(r => opt(r, f.radius, `Within ${r} km`)).join('')}</select>` : ''}
       <select data-f="group" aria-label="Food type">${opt('', f.group, 'All food')}${opt('COOKED', f.group, '🍲 Cooked')}${opt('RAW', f.group, '🥬 Raw / groceries')}</select>
-      ${S.loc ? `<select data-f="sort" aria-label="Sort">${opt('auto', f.sort, 'Nearest first')}${opt('soonest', f.sort, 'Expiring soonest')}</select>` : ''}
+      ${S.loc ? `<select data-f="sort" aria-label="Sort">${receiver ? opt('auto', sortMode, 'Best match') : ''}${opt('nearest', sortMode, 'Nearest first')}${opt('soonest', sortMode, 'Expiring soonest')}</select>` : ''}
       <label class="pill"><input type="checkbox" data-f="veg" ${f.veg ? 'checked' : ''} style="width:auto"> Veg only</label>
       <label class="pill"><input type="checkbox" data-f="free" ${f.free ? 'checked' : ''} style="width:auto"> Free only</label>
     </div>
-    ${canPlanRoute ? `<div class="route-toolbar card"><div><b>Plan multiple pickups</b><div class="hint">Select up to eight locations; the route returns to your saved NGO address.</div></div><div class="row wrap"><span class="badge">${S.routeSelection.length}/8 selected</span><button class="btn ghost sm" id="clearRouteSelection" ${S.routeSelection.length ? '' : 'disabled'}>Clear</button><button class="btn sm" id="planRoute" ${S.routeSelection.length ? '' : 'disabled'}>Optimize route</button></div></div>` : ''}
+    ${canPlanRoute ? `<div class="route-toolbar card"><div><b>Plan multiple pickups</b><div class="hint">Select up to eight locations; the route returns to your saved NGO address.</div></div><div class="row wrap"><span class="badge">${S.routeSelection.length}/8 selected</span><button class="btn ghost sm" id="clearRouteSelection" ${S.routeSelection.length ? '' : 'disabled'}>Clear</button><button class="btn sm" id="planRoute" ${S.routeSelection.length && !S.offlineListings ? '' : 'disabled'}>Optimize route</button></div></div>` : ''}
     <h2>${list.length ? `${list.length} listing${list.length > 1 ? 's' : ''}${S.loc ? ' near ' + esc(S.loc.label) : ''}` : 'Nothing here right now'}</h2>
     ${list.length ? `<div class="grid">${list.map(l => listingCard(l, { mine: S.me && l.org_id === S.me.id, routeSelection: canPlanRoute })).join('')}</div>`
       : `<div class="empty">No surplus food listed${S.loc ? ` within ${f.radius} km` : ''} with these filters.<br>Try a wider distance, or check back soon – listings appear as markets and wedding venues finish service.</div>`}`;
@@ -885,10 +1265,11 @@ function openReserve(l) {
     ${foodImageHTML(l.image_id, l.title)}
     <p class="muted small" style="margin-top:-6px">${esc(l.donor_name)} · ${esc(l.address || '')}</p>
     ${freshHTML(l)}
+    ${safetyScreenHTML(l)}
     <form id="rf" style="margin-top:14px"><div class="f"><label for="qty">How much do you need? (${esc(l.unit)}, max ${num(max)})</label>
       <input id="qty" type="number" min="0.1" max="${max}" step="any" value="${Math.min(max, 1)}" required></div>
       <p class="preview" id="tot"></p><div id="ride"></div>
-      <p class="hint">⚠️ Collect it before <b>${esc(clock(l.expires_at))}</b>. Please check smell and appearance before serving, especially for cooked food.</p>
+    <p class="hint">⚠️ Collect before the handling-guidance window ends (<b>${esc(clock(l.expires_at))}</b>). A photo or checklist cannot prove food is safe. If storage history is unclear or anything seems wrong, do not serve it.</p>
       <div class="row"><button type="button" class="btn ghost" id="cx">Cancel</button><button class="btn" id="go">Reserve</button></div></form>`);
   handleFoodImages(b);
   const upd = () => { const q = +$('#qty', b).value || 0; $('#tot', b).innerHTML = l.is_free ? `<b>Free</b> – ${num(q)} ${esc(l.unit)}` : `Total to pay on pickup: <b>₹${num(q * l.price_per_unit)}</b>`; };
@@ -908,7 +1289,7 @@ function showClaim(c, fresh = false) {
     <p><b>${c.emoji} ${num(c.quantity)} ${esc(c.unit)}</b> of ${esc(c.title)}<br><span class="muted small">${c.total_price ? 'Pay ₹' + num(c.total_price) + ' on pickup' : 'Free'}</span></p>
     ${foodImageHTML(c.image_id, c.title)}
     <p class="small" style="margin-bottom:4px">Show this pickup code to ${esc(c.donor_name)}:</p><p style="margin-top:0"><span class="code">${esc(c.code)}</span></p>
-    <p class="small">📍 ${esc(c.pickup_address || 'Ask the donor for the address')}<br>📞 <a href="${phoneLink(c.donor_phone)}">${esc(c.donor_phone)}</a><br>⏳ Collect within <b>${fmtDur(c.minutes_left)}</b> (safe until ${esc(clock(c.expires_at))})</p>
+    <p class="small">📍 ${esc(c.pickup_address || 'Ask the donor for the address')}<br>📞 <a href="${phoneLink(c.donor_phone)}">${esc(c.donor_phone)}</a><br>⏳ Collect within <b>${fmtDur(c.minutes_left)}</b> (handling guidance window ends ${esc(clock(c.expires_at))})</p>
     ${rideBlock(c.lat, c.lng, toKg(c.quantity, c.unit))}
     <p style="text-align:right;margin:0"><button class="btn" id="ok">Done</button></p>`);
   handleFoodImages(b);
@@ -929,11 +1310,11 @@ async function viewShare() {
       const it = cur(), hrs = F.storage.value === 'COLD' ? it.cold_h : it.room_h, ago = Math.max(0, +F.ago.value || 0);
       const own = F.override.value ? Math.min(hrs, +F.override.value) : hrs, left = (own - ago) * 60;
       const bx = $('#prev', v);
-      if (left < 15) { bx.className = 'banner'; bx.innerHTML = `⛔ Only ${fmtDur(Math.max(0, left))} of safe time would remain, too little to share. ${it.note ? esc(it.note) : ''}`; F.go.disabled = true; }
+      if (left < 15) { bx.className = 'banner'; bx.innerHTML = `⛔ Only ${fmtDur(Math.max(0, left))} would remain in the handling guidance window, too little to share. ${it.note ? esc(it.note) : ''}`; F.go.disabled = true; }
       else {
         const until = new Date(Date.now() + left * 60000).toISOString();
         bx.className = 'preview';
-        bx.innerHTML = `⏳ Safe to eat for about <b>${fmtDur(left)}</b> more – until <b>${esc(clock(until))}</b> (${F.storage.value === 'COLD' ? 'cold storage' : 'room temp / hot-held'}).${it.note ? `<br><span class="hint">${esc(it.note)}</span>` : ''}`;
+        bx.innerHTML = `⏳ Handling guidance window: about <b>${fmtDur(left)}</b> – until <b>${esc(clock(until))}</b> (${F.storage.value === 'COLD' ? 'cold storage' : 'room temp / hot-held'}).${it.note ? `<br><span class="hint">${esc(it.note)}</span>` : ''}`;
         F.go.disabled = false;
       }
     };
@@ -958,6 +1339,10 @@ async function viewShare() {
         price_per_unit: free ? 0 : +F.price.value || 0, market_price_per_unit: free || !F.market.value ? null : +F.market.value,
         storage: F.storage.value, prepared_at: new Date(Date.now() - (+F.ago.value || 0) * 3600000).toISOString(),
         safe_hours_override: F.override.value ? +F.override.value : null, is_veg: F.veg.checked,
+        packaging_intact: F.packaging.checked,
+        clean_handling: F.handling.checked,
+        no_visible_spoilage: F.visual.checked,
+        temperature_c: F.temperature.value === '' ? null : +F.temperature.value,
       };
       try {
         const imageFile = F.image.files[0];
@@ -987,6 +1372,13 @@ async function viewShare() {
         <div class="f"><label for="market">Normal market price (₹, optional)</label><input id="market" name="market" type="number" min="0" step="any"></div></div>
       <div class="cols"><div class="f"><label for="storage">How is it stored?</label><select id="storage" name="storage"><option value="ROOM">Room temp / kept hot</option><option value="COLD">Refrigerated / cold room</option></select></div>
         <div class="f"><label for="ago">Cooked / bought how many hours ago?</label><input id="ago" name="ago" type="number" min="0" step="0.25" value="0"></div></div>
+      <fieldset class="safety-fields"><legend>${esc(t('checklist'))}</legend>
+        <label><input type="checkbox" name="packaging" required> Packaging is intact</label>
+        <label><input type="checkbox" name="handling" required> Handled and packed hygienically</label>
+        <label><input type="checkbox" name="visual" required> No visible spoilage or contamination</label>
+        <div class="f"><label for="temperature">Temperature reading in °C (optional; reported only)</label><input id="temperature" name="temperature" type="number" min="-50" max="100" step="0.1"></div>
+        <p class="hint">${esc(t('checklistNote'))} Germs may not be visible.</p>
+      </fieldset>
       <div class="cols"><div class="f"><label for="override">Your own safe-hours limit (optional)</label><input id="override" name="override" type="number" min="0.25" step="0.25" placeholder="only to shorten"></div>
         <div class="f"><label><input type="checkbox" name="veg" style="width:auto"> Vegetarian</label><span class="hint">Auto-set from the food type. Change if needed.</span></div></div>
       <div id="prev" class="preview"></div>
@@ -1011,13 +1403,54 @@ function claimCard(c, role) {
     <p class="small" style="margin:6px 0">${who}</p>
     <div class="row wrap"><span>Pickup code <span class="code" style="font-size:1.1rem;padding:4px 8px">${esc(c.code)}</span>
     </span>
-      <span class="hint">${c.total_price ? '₹' + num(c.total_price) : 'Free'}${!done ? ` · ${c.minutes_left > 0 ? fmtDur(c.minutes_left) + ' left' : 'past safe time'}` : ''}</span></div>
+      <span class="hint">${c.total_price ? '₹' + num(c.total_price) : 'Free'}${!done ? ` · ${c.minutes_left > 0 ? fmtDur(c.minutes_left) + ' left in guidance window' : 'guidance window passed'}` : ''}</span></div>
     <div class="row wrap" style="justify-content:flex-end;margin-top:8px">
       ${role === 'donor' && c.status === 'RESERVED' ? `<button class="btn sm" data-confirm="${esc(c.id)}">Confirm reservation</button>` : ''}
       ${role === 'donor' && c.status === 'CONFIRMED' ? `<button class="btn sm" data-pick="${esc(c.id)}">Mark picked up</button>` : ''}
       ${role === 'receiver' && c.status === 'PICKED_UP' ? `<button class="btn sm" data-complete="${esc(c.id)}">Mark completed</button>` : ''}
       ${['RESERVED', 'CONFIRMED'].includes(c.status) ? `<button class="btn danger sm" data-cancel="${esc(c.id)}">Cancel</button>` : ''}
+      ${c.status === 'COMPLETED' && !c.reviewed_by_me ? `<button class="btn ghost sm" data-rate="${esc(c.id)}" data-rate-role="${role}">${esc(t('ratePickup'))}</button>` : ''}
+      ${c.status === 'COMPLETED' && c.reviewed_by_me ? '<span class="badge rating-badge">✓ Rated</span>' : ''}
     </div></article>`;
+}
+function openRateClaim(claim, role) {
+  const isReceiver = role === 'receiver';
+  const scoreOptions = `<option value="5">5 · Excellent</option><option value="4">4 · Good</option><option value="3">3 · Okay</option><option value="2">2 · Poor</option><option value="1">1 · Very poor</option>`;
+  const b = openDlg(`<h2>Rate this pickup</h2>
+    <p class="muted small">${esc(claim.title)} · ${esc(claim.donor_name)}</p>
+    <form id="ratingForm">
+      ${isReceiver ? `<div class="f"><label for="foodCondition">${esc(t('foodCondition'))}</label><select id="foodCondition" required>${scoreOptions}</select></div>
+        <div class="f"><label for="listingAccuracy">${esc(t('listingAccuracy'))}</label><select id="listingAccuracy" required>${scoreOptions}</select></div>` : ''}
+      <div class="f"><label for="coordination">${esc(t('coordination'))}</label><select id="coordination" required>${scoreOptions}</select></div>
+      <div class="f"><label for="ratingComment">Optional comment</label><textarea id="ratingComment" maxlength="500" rows="3" placeholder="Keep feedback respectful and specific."></textarea></div>
+      <p class="hint">Only participants in this completed pickup can rate it. Ratings are not proof of food safety.</p>
+      <div class="row"><button type="button" class="btn ghost" id="cancelRating">Cancel</button><button class="btn" id="submitRating">Submit rating</button></div>
+    </form>`);
+  $('#cancelRating', b).onclick = closeDlg;
+  $('#ratingForm', b).onsubmit = async event => {
+    event.preventDefault();
+    const body = {
+      coordination: +$('#coordination', b).value,
+      comment: $('#ratingComment', b).value.trim(),
+    };
+    if (isReceiver) {
+      body.food_condition = +$('#foodCondition', b).value;
+      body.listing_accuracy = +$('#listingAccuracy', b).value;
+    }
+    const submit = $('#submitRating', b);
+    submit.disabled = true;
+    try {
+      await api(`/orgs/${encodeURIComponent(S.me.id)}/claims/${encodeURIComponent(claim.id)}/ratings`, {
+        method: 'POST', body: JSON.stringify(body),
+      });
+      closeDlg();
+      toast(t('feedback'));
+      render();
+    } catch (error) {
+      toast(error.message, true);
+      submit.disabled = false;
+    }
+  };
 }
 async function viewActivity() {
   if (!S.me) { afterHook = () => { $('#su2').onclick = openSignup; }; return `<div class="empty">Sign up or log in to see your reservations and listings.<br><br><button class="btn" id="su2">Sign up</button></div>`; }
@@ -1034,6 +1467,11 @@ async function viewActivity() {
     $$('[data-complete]', v).forEach(b => b.onclick = async () => {
       try { await api(`/orgs/${encodeURIComponent(S.me.id)}/claims/${encodeURIComponent(b.dataset.complete)}/complete`, { method: 'POST' }); toast('Reservation marked completed.'); render(); }
       catch (error) { toast(error.message, true); }
+    });
+    $$('[data-rate]', v).forEach(button => button.onclick = () => {
+      const claims = button.dataset.rateRole === 'donor' ? incoming : mine;
+      const claim = claims.find(item => item.id === button.dataset.rate);
+      if (claim) openRateClaim(claim, button.dataset.rateRole);
     });
     $$('[data-cancel]', v).forEach(b => b.onclick = async () => { if (!confirm('Cancel this reservation? The food goes back on the list.')) return; try { await api(`/orgs/${S.me.id}/claims/${b.dataset.cancel}/cancel`, { method: 'POST' }); toast('Reservation cancelled'); render(); } catch (e) { toast(e.message, true); } });
     $$('[data-close]', v).forEach(b => b.onclick = async () => { if (!confirm('Take this listing down?')) return; try { await api(`/orgs/${S.me.id}/listings/${b.dataset.close}/close`, { method: 'POST' }); toast('Listing removed'); render(); } catch (e) { toast(e.message, true); } });
@@ -1065,6 +1503,7 @@ async function viewNetwork() {
       <select data-n="radius" aria-label="Distance">${[5, 15, 30, 60].map(r => opt(r, n.radius, `Within ${r} km`)).join('')}</select></div>
     ${orgs.length ? `<div class="grid">${orgs.map(o => `<article class="card"><div class="row"><b>${KIND[o.kind].icon} ${esc(o.name)}</b><span class="badge">${o.distance_km.toFixed(1)} km</span></div>
       <div class="muted small">${KIND[o.kind].label}${o.address ? ' · ' + esc(o.address) : ''}</div>
+      <div class="hint">${o.rating_count ? `⭐ ${o.rating_average.toFixed(1)} average pickup coordination · ${o.rating_count} rating${o.rating_count === 1 ? '' : 's'}` : 'No pickup ratings yet'}</div>
       <div class="row"><a class="btn ghost sm" href="${phoneLink(o.phone)}">📞 ${esc(o.phone)}</a></div></article>`).join('')}</div>`
       : '<div class="empty">No registered organisations in this area yet. Be the first to sign up and invite your local market or NGO.</div>'}`;
 }
@@ -1096,21 +1535,51 @@ async function viewGuide() {
   if (!S.catalog) S.catalog = await api('/catalog');
   const row = i => `<tr><td>${i.emoji} ${esc(i.label)}${i.veg ? '' : ' <span class="badge nonveg">Non-veg</span>'}</td><td>${fmtDur(i.room_h * 60)}</td><td>${fmtDur(i.cold_h * 60)}</td><td class="small muted">${esc(i.note)}</td></tr>`;
   const tbl = (g, t) => `<h2>${t}</h2><div class="card tablewrap"><table><thead><tr><th>Food</th><th>Room temp / hot</th><th>Fridge / cold</th><th>Note</th></tr></thead><tbody>${S.catalog.items.filter(i => i.group === g).map(row).join('')}</tbody></table></div>`;
-  return `<div class="banner info"><b>How long does it stay good?</b> BhojanChain counts from when the food was cooked (or bought) and uses conservative food-safety limits. Every listing shows a live countdown and the time it is safe until. Donors can shorten the limit but never extend it, and expired food disappears automatically.</div>
+  return `<div class="banner info"><b>Handling-time guidance</b> BhojanChain counts from when the food was cooked (or bought) and applies conservative time limits. Listings show a live guidance-window countdown; this cannot confirm that food is safe. Donors can shorten the limit but never extend it, and listings are hidden when the window expires.</div>
     ${tbl('COOKED', '🍲 Cooked food')}${tbl('RAW', '🥬 Raw food &amp; groceries')}
-    <p class="hint">These are guidelines, not guarantees. Hot weather, open containers and long transport shorten safe time. Always check smell, colour and texture, and reheat cooked food until steaming hot. When in doubt, throw it out.</p>`;
+    <p class="hint">These are guidelines, not guarantees. Time, storage, temperature and transport all matter. Harmful germs may not change smell or appearance. Do not rely on a photo, checklist, smell or taste to prove food is safe; follow local food-safety guidance, and discard food when its handling history is uncertain.</p>`;
+}
+
+async function viewImpact() {
+  const impact = await api('/impact');
+  const units = impact.rescued_quantity_by_unit.length
+    ? impact.rescued_quantity_by_unit.map(item => `<span class="impact-unit"><b>${num(item.quantity)}</b> ${esc(item.unit)}</span>`).join('')
+    : `<span class="muted">${esc(t('impactEmpty'))}</span>`;
+  return `<section class="impact-hero">
+      <span class="impact-kicker">${esc(t('impactKicker'))}</span>
+      <h2>${esc(t('impactTitle'))}</h2>
+      <p>${esc(t('impactIntro'))}</p>
+    </section>
+    <div class="impact-metrics">
+      <article class="impact-metric"><span class="impact-icon">✅</span><b>${impact.completed_pickups.toLocaleString()}</b><span>${esc(t('impactCompleted'))}</span></article>
+      <article class="impact-metric"><span class="impact-icon">🍽️</span><b>${num(impact.plate_servings)}</b><span>${esc(t('impactPlates'))}</span></article>
+      <article class="impact-metric"><span class="impact-icon">🧺</span><b>${impact.active_donors.toLocaleString()}</b><span>${esc(t('impactDonors'))}</span></article>
+      <article class="impact-metric"><span class="impact-icon">🤝</span><b>${impact.active_receivers.toLocaleString()}</b><span>${esc(t('impactReceivers'))}</span></article>
+    </div>
+    <section class="card impact-quantities"><h3>${esc(t('impactRescued'))}</h3><div class="impact-units">${units}</div>
+      <p class="hint">${esc(t('plateNote'))} ${esc(t('impactUnitNote'))}</p>
+    </section>
+    <div class="banner info"><b>${esc(t('impactTransparencyTitle'))}</b><br>${esc(t('impactTransparencyBody'))}</div>`;
 }
 
 /* ------------------------------------------------------------ boot */
 loadAreas().then(() => {
   updateHeader(); syncTabs(); render();
+  if (S.me) refreshNotifications().catch(error => toast(error.message, true));
   if (S.me?.must_change_password) openChangePassword();
 });
 
 /* ------------------------------------------------------------ live updates */
 /* Every 15 seconds (and when the app comes back to the screen) re-read the lists so food listed or reserved on any other phone appears without a refresh. */
-const LIVE_TABS = ['find', 'activity', 'network'];
-function liveRefresh() { if (!document.hidden && !dlg.open && LIVE_TABS.includes(S.tab)) render(true); }
+const LIVE_TABS = ['find', 'activity', 'network', 'impact'];
+function liveRefresh() {
+  if (S.me) refreshNotifications().catch(error => {
+    if (S.notificationError !== error.message) toast(error.message, true);
+    S.notificationError = error.message;
+  });
+  if (document.hidden) return;
+  if (!dlg.open && LIVE_TABS.includes(S.tab)) render(true);
+}
 setInterval(liveRefresh, 15000);
 document.addEventListener('visibilitychange', liveRefresh);
 window.addEventListener('online', liveRefresh);

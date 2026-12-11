@@ -615,6 +615,119 @@ def test_reservation_confirmation_pickup_completion_and_cancellation(client):
     assert client.post(f"{second_receiver_url}/cancel", headers=receiver_headers).status_code == 409
 
 
+def test_safety_screening_recommendations_notifications_ratings_and_impact(client, monkeypatch):
+    donor, donor_headers = reg(client, "Rescue kitchen", "RESTAURANT")
+    receiver, receiver_headers = reg(client, "Community NGO", "NGO")
+    listing_response = post_listing(
+        client, donor, donor_headers, quantity=5, packaging_intact=True,
+        clean_handling=True, no_visible_spoilage=True, temperature_c=28.5,
+    )
+    assert listing_response.status_code == 201
+    listing = listing_response.json()
+    assert listing["safety_screening"] == {
+        "status": "CHECKLIST_RECORDED",
+        "packaging_intact": True,
+        "clean_handling": True,
+        "no_visible_spoilage": True,
+        "temperature_c": 28.5,
+    }
+
+    recommendations = client.get(
+        f"/api/orgs/{receiver}/recommendations", headers=receiver_headers,
+    )
+    assert recommendations.status_code == 200
+    assert recommendations.json()[0]["id"] == listing["id"]
+    assert recommendations.json()[0]["match_reasons"]
+    assert client.get(
+        f"/api/orgs/{donor}/recommendations", headers=donor_headers,
+    ).status_code == 403
+
+    receiver_notifications = client.get(
+        f"/api/orgs/{receiver}/notifications", headers=receiver_headers,
+    ).json()
+    assert receiver_notifications["unread_count"] == 1
+    notification = receiver_notifications["items"][0]
+    assert notification["kind"] == "NEW_LISTING"
+    assert client.put(
+        f"/api/orgs/{receiver}/notifications/{notification['id']}/read",
+        headers=receiver_headers,
+    ).status_code == 200
+    assert client.get(
+        f"/api/orgs/{receiver}/notifications", headers=receiver_headers,
+    ).json()["unread_count"] == 0
+    safety_report = client.post(
+        f"/api/orgs/{receiver}/reports", headers=receiver_headers,
+        json={"subject_type": "LISTING", "subject_id": listing["id"],
+              "reason": "SAFETY_CONCERN", "details": "Please review handling details."},
+    )
+    assert safety_report.status_code == 201
+    assert client.post(
+        f"/api/orgs/{receiver}/reports", headers=receiver_headers,
+        json={"subject_type": "LISTING", "subject_id": listing["id"],
+              "reason": "SAFETY_CONCERN"},
+    ).status_code == 409
+
+    claim = client.post(
+        f"/api/listings/{listing['id']}/claims", params={"org_id": receiver},
+        json={"quantity": 2}, headers=receiver_headers,
+    ).json()
+    donor_notifications = client.get(
+        f"/api/orgs/{donor}/notifications", headers=donor_headers,
+    ).json()
+    assert donor_notifications["items"][0]["kind"] == "NEW_RESERVATION"
+    donor_claim = f"/api/orgs/{donor}/claims/{claim['id']}"
+    receiver_claim = f"/api/orgs/{receiver}/claims/{claim['id']}"
+    assert client.post(f"{donor_claim}/confirm", headers=donor_headers).status_code == 200
+    assert client.post(f"{donor_claim}/pickup", headers=donor_headers).status_code == 200
+    assert client.post(f"{receiver_claim}/complete", headers=receiver_headers).status_code == 200
+
+    receiver_rating = client.post(
+        f"{receiver_claim}/ratings", headers=receiver_headers,
+        json={"food_condition": 5, "listing_accuracy": 4, "coordination": 5, "comment": "Packed well."},
+    )
+    assert receiver_rating.status_code == 201
+    assert receiver_rating.json()["rating_count"] == 1
+    assert client.post(
+        f"{receiver_claim}/ratings", headers=receiver_headers,
+        json={"food_condition": 5, "listing_accuracy": 4, "coordination": 5},
+    ).status_code == 409
+    donor_rating = client.post(
+        f"{donor_claim}/ratings", headers=donor_headers,
+        json={"coordination": 4},
+    )
+    assert donor_rating.status_code == 201
+    assert client.get(f"/api/orgs/{receiver}/claims", headers=receiver_headers).json()[0]["reviewed_by_me"]
+    public_ratings = client.get(f"/api/orgs/{donor}/ratings")
+    assert public_ratings.status_code == 200 and len(public_ratings.json()) == 1
+    assert public_ratings.json()[0]["food_condition"] == 5
+    assert "reviewer_org_id" not in public_ratings.json()[0]
+
+    with connect() as conn:
+        rating_id = conn.execute(
+            "SELECT id FROM ratings WHERE reviewer_org_id=?", (receiver,),
+        ).fetchone()["id"]
+    assert client.post(
+        f"/api/orgs/{donor}/reports", headers=donor_headers,
+        json={"subject_type": "RATING", "subject_id": rating_id, "reason": "ABUSIVE"},
+    ).status_code == 201
+    monkeypatch.setenv("BHOJAN_ADMIN_USERNAME", "admin")
+    monkeypatch.setenv("BHOJAN_ADMIN_PASSWORD", "StrongAdmin1!")
+    admin = client.post(
+        "/api/admin/login", json={"username": "admin", "password": "StrongAdmin1!"},
+    ).json()["token"]
+    flags = client.get("/api/admin/flags", headers={"X-Admin-Token": admin})
+    assert flags.status_code == 200 and len(flags.json()) == 2
+    report_id = flags.json()[0]["id"]
+    assert client.post(
+        f"/api/admin/flags/{report_id}/resolve", headers={"X-Admin-Token": admin},
+    ).json()["status"] == "REVIEWED"
+
+    impact = client.get("/api/impact").json()
+    assert impact["completed_pickups"] == 1
+    assert impact["plate_servings"] == 2
+    assert impact["rescued_quantity_by_unit"] == [{"unit": "plates", "quantity": 2.0}]
+
+
 def test_pickup_permissions_and_sold_out_hides_listing(client):
     don, hd = reg(client, "Hall", "WEDDING_VENUE")
     ngo, hn = reg(client, "NGO", "NGO")

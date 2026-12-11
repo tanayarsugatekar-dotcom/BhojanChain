@@ -10,7 +10,7 @@
   <link rel="apple-touch-icon" href="icon-180.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="BhojanChain">
-  <link rel="stylesheet" href="style.css?v=theme-toggle-right">
+  <link rel="stylesheet" href="style.css?v=rescue-dashboard-v1">
 </head>
 <body>
   <header class="top">
@@ -21,6 +21,8 @@
     <div class="chips">
       <button id="locBtn" class="chip" title="Change location">📍 <span id="locLabel">Set location</span></button>
       <div class="profile-actions">
+        <button id="notificationsBtn" class="chip" type="button" aria-label="Notifications">🔔 <span id="notificationCount" class="notification-count" hidden>0</span></button>
+        <button id="languageBtn" class="chip" type="button" aria-label="Change language">ಕನ್ನಡ</button>
         <button id="meBtn" class="chip" title="Your profile">👤 <span id="meLabel">Sign up</span></button>
         <button id="themeBtn" class="chip theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><span aria-hidden="true">🌙</span></button>
       </div>
@@ -34,6 +36,7 @@
     <button data-tab="network">🤝 Nearby network</button>
     <button data-tab="ride">🛵 Ride cost</button>
     <button data-tab="guide">⏳ Shelf-life guide</button>
+    <button data-tab="impact">🌱 Our impact</button>
   </nav>
 
   <main id="view" aria-live="polite"></main>

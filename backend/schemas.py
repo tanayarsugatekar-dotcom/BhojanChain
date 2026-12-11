@@ -41,6 +41,10 @@ class ListingCreate(BaseModel):
     lat: Optional[float] = Field(default=None, ge=-90, le=90)
     lng: Optional[float] = Field(default=None, ge=-180, le=180)
     image_id: Optional[str] = Field(default=None, min_length=8, max_length=64)
+    packaging_intact: bool = False
+    clean_handling: bool = False
+    no_visible_spoilage: bool = False
+    temperature_c: Optional[float] = Field(default=None, ge=-50, le=100)
 
 
 class OrgProfileUpdate(BaseModel):
@@ -64,6 +68,20 @@ class RoutePlanRequest(BaseModel):
 
 class ClaimCreate(BaseModel):
     quantity: float = Field(gt=0)
+
+
+class RatingCreate(BaseModel):
+    food_condition: Optional[int] = Field(default=None, ge=1, le=5)
+    listing_accuracy: Optional[int] = Field(default=None, ge=1, le=5)
+    coordination: int = Field(ge=1, le=5)
+    comment: str = Field(default="", max_length=500)
+
+
+class ReportCreate(BaseModel):
+    subject_type: Literal["LISTING", "RATING"]
+    subject_id: str = Field(min_length=8, max_length=64)
+    reason: Literal["SAFETY_CONCERN", "INACCURATE", "ABUSIVE", "OTHER"]
+    details: str = Field(default="", max_length=500)
 
 
 class LoginRequest(BaseModel):

@@ -7,6 +7,7 @@ import os
 import random
 import re
 import secrets
+import sqlite3
 import uuid
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
@@ -63,6 +64,8 @@ from schemas import (
     OrgCreate,
     OrgProfileUpdate,
     PasswordChangeRequest,
+    RatingCreate,
+    ReportCreate,
     RoutePlanRequest,
     validate_password_strength,
 )
@@ -168,6 +171,9 @@ def public_org(row, lat=None, lng=None) -> dict:
     d = {"id": row["id"], "name": row["name"], "kind": row["kind"], "address": row["address"],
          "lat": row["lat"], "lng": row["lng"],
          "area": area_name, "pincode": pincode}
+    if "rating_average" in row.keys():
+        d["rating_average"] = round(float(row["rating_average"] or 0), 1)
+        d["rating_count"] = int(row["rating_count"] or 0)
     if row["kind"] != "INDIVIDUAL":  # never expose private individuals' numbers
         d["phone"] = row["phone"]
     if lat is not None and lng is not None:
@@ -176,8 +182,17 @@ def public_org(row, lat=None, lng=None) -> dict:
 
 
 LISTING_SELECT = """SELECT l.*, o.name AS donor_name, o.kind AS donor_kind,
-                    (SELECT fi.id FROM food_images fi WHERE fi.listing_id=l.id) AS image_id
-                    FROM listings l JOIN orgs o ON o.id = l.org_id"""
+                    (SELECT fi.id FROM food_images fi WHERE fi.listing_id=l.id) AS image_id,
+                    COALESCE(ls.packaging_intact, 0) AS packaging_intact,
+                    COALESCE(ls.clean_handling, 0) AS clean_handling,
+                    COALESCE(ls.no_visible_spoilage, 0) AS no_visible_spoilage,
+                    ls.temperature_c,
+                    (SELECT AVG(r.coordination) FROM ratings r WHERE r.target_org_id=o.id) AS donor_rating,
+                    (SELECT AVG(r.food_condition) FROM ratings r WHERE r.target_org_id=o.id) AS food_condition_rating,
+                    (SELECT AVG(r.listing_accuracy) FROM ratings r WHERE r.target_org_id=o.id) AS listing_accuracy_rating,
+                    (SELECT COUNT(*) FROM ratings r WHERE r.target_org_id=o.id) AS donor_rating_count
+                    FROM listings l JOIN orgs o ON o.id = l.org_id
+                    LEFT JOIN listing_safety ls ON ls.listing_id=l.id"""
 
 
 def listing_out(r, lat=None, lng=None) -> dict:
@@ -200,18 +215,31 @@ def listing_out(r, lat=None, lng=None) -> dict:
         "minutes_left": mins, "freshness": sl.freshness(mins, total_mins),
         "address": r["address"], "lat": r["lat"], "lng": r["lng"], "status": r["status"],
         "image_id": r["image_id"], "created_at": r["created_at"],
+        "safety_screening": {
+            "status": "CHECKLIST_RECORDED" if (
+                r["packaging_intact"] and r["clean_handling"] and r["no_visible_spoilage"]
+            ) else "NEEDS_REVIEW",
+            "packaging_intact": bool(r["packaging_intact"]),
+            "clean_handling": bool(r["clean_handling"]),
+            "no_visible_spoilage": bool(r["no_visible_spoilage"]),
+            "temperature_c": r["temperature_c"],
+        },
+        "donor_rating": round(float(r["donor_rating"]), 1) if r["donor_rating"] is not None else None,
+        "food_condition_rating": round(float(r["food_condition_rating"]), 1) if r["food_condition_rating"] is not None else None,
+        "listing_accuracy_rating": round(float(r["listing_accuracy_rating"]), 1) if r["listing_accuracy_rating"] is not None else None,
+        "donor_rating_count": int(r["donor_rating_count"] or 0),
     }
     if lat is not None and lng is not None:
         out["distance_km"] = round(haversine_km(lat, lng, r["lat"], r["lng"]), 2)
     return out
 
 
-def claim_out(conn, c) -> dict:
+def claim_out(conn, c, viewer_id=None) -> dict:
     l = conn.execute(LISTING_SELECT + " WHERE l.id=?", (c["listing_id"],)).fetchone()
     donor = conn.execute("SELECT phone FROM orgs WHERE id=?", (l["org_id"],)).fetchone()
     rec = conn.execute("SELECT * FROM orgs WHERE id=?", (c["org_id"],)).fetchone()
     item = sl.BY_KEY.get(l["item_key"])
-    return {
+    result = {
         "id": c["id"], "listing_id": c["listing_id"], "title": l["title"],
         "emoji": item.emoji if item else "🍽️", "unit": l["unit"], "quantity": c["quantity"],
         "total_price": c["total_price"], "code": c["code"], "status": c["status"],
@@ -223,6 +251,20 @@ def claim_out(conn, c) -> dict:
         "drop_address": rec["address"], "drop_lat": rec["lat"], "drop_lng": rec["lng"],
         "image_id": l["image_id"],
     }
+    if viewer_id:
+        result["reviewed_by_me"] = bool(conn.execute(
+            "SELECT 1 FROM ratings WHERE claim_id=? AND reviewer_org_id=?",
+            (c["id"], viewer_id),
+        ).fetchone())
+    return result
+
+
+def create_notification(conn, org_id, kind, title, body, *, listing_id=None, claim_id=None):
+    conn.execute(
+        "INSERT INTO notifications "
+        "(id,org_id,kind,title,body,listing_id,claim_id,created_at) VALUES (?,?,?,?,?,?,?,?)",
+        (new_id("ntf"), org_id, kind, title, body, listing_id, claim_id, utcnow().isoformat()),
+    )
 
 
 # ---------------------------------------------------------------- meta
@@ -465,6 +507,36 @@ async def admin_daily_reports(request: Request):
     return JSONResponse([dict(row) for row in rows])
 
 
+async def admin_flags(request: Request):
+    require_admin(request)
+    with connect() as c:
+        rows = c.execute(
+            "SELECT r.id,r.reason,r.details,r.status,r.created_at,r.reviewed_at,"
+            "r.listing_id,r.rating_id,o.name AS reporter_name,rt.comment AS rating_comment,"
+            "COALESCE(l.title,'Rating review') AS subject_title "
+            "FROM user_reports r JOIN orgs o ON o.id=r.reporter_org_id "
+            "LEFT JOIN listings l ON l.id=r.listing_id "
+            "LEFT JOIN ratings rt ON rt.id=r.rating_id "
+            "ORDER BY CASE r.status WHEN 'OPEN' THEN 0 ELSE 1 END,r.created_at DESC LIMIT 100"
+        ).fetchall()
+    return JSONResponse([dict(row) for row in rows])
+
+
+async def admin_resolve_flag(request: Request):
+    require_admin(request)
+    report_id = request.path_params["report_id"]
+    with connect() as c:
+        updated = c.execute(
+            "UPDATE user_reports SET status='REVIEWED',reviewed_at=? WHERE id=? AND status='OPEN'",
+            (utcnow().isoformat(), report_id),
+        )
+        if not updated.rowcount and not c.execute(
+            "SELECT 1 FROM user_reports WHERE id=?", (report_id,),
+        ).fetchone():
+            raise HTTPException(404, "Report not found.")
+    return JSONResponse({"status": "REVIEWED"})
+
+
 async def admin_analytics(request: Request):
     require_admin(request)
     period = q_choice(request, "period", {"daily", "weekly", "monthly", "yearly"}, "daily")
@@ -522,13 +594,174 @@ async def nearby_orgs(request: Request):
     radius = q_float(request, "radius_km", default=10, gt=0, hi=200)
     kind = q_choice(request, "kind", KINDS - {"INDIVIDUAL"})
     with connect() as c:
-        rows = c.execute("SELECT * FROM orgs WHERE kind != 'INDIVIDUAL'").fetchall()
+        rows = c.execute(
+            "SELECT o.*,(SELECT AVG(r.coordination) FROM ratings r WHERE r.target_org_id=o.id) "
+            "AS rating_average,(SELECT COUNT(*) FROM ratings r WHERE r.target_org_id=o.id) "
+            "AS rating_count FROM orgs o WHERE o.kind != 'INDIVIDUAL'"
+        ).fetchall()
     out = [public_org(r, lat, lng) for r in rows if not kind or r["kind"] == kind]
     out = merge_sort(
         [o for o in out if o["distance_km"] <= radius],
         key=lambda o: o["distance_km"],
     )
     return JSONResponse(out)
+
+
+async def org_ratings(request: Request):
+    org_id = request.path_params["org_id"]
+    with connect() as c:
+        org = c.execute("SELECT id,kind FROM orgs WHERE id=?", (org_id,)).fetchone()
+        if not org or org["kind"] not in DONOR_KINDS:
+            raise HTTPException(404, "Public donor ratings not found.")
+        rows = c.execute(
+            "SELECT id,food_condition,listing_accuracy,coordination,comment,created_at "
+            "FROM ratings WHERE target_org_id=? ORDER BY created_at DESC LIMIT 20",
+            (org_id,),
+        ).fetchall()
+    return JSONResponse([dict(row) for row in rows])
+
+
+async def recommendations(request: Request):
+    org_id = request.path_params["org_id"]
+    radius = q_float(request, "radius_km", default=25, gt=0, hi=200)
+    with connect() as c:
+        org = auth(c, org_id, request)
+        if org["kind"] not in {"NGO", "INDIVIDUAL"}:
+            raise HTTPException(403, "Recommendations are available to food receivers.")
+        rows = c.execute(
+            LISTING_SELECT
+            + " WHERE l.status='ACTIVE' AND l.quantity_left>0 AND l.expires_at>?",
+            (utcnow().isoformat(),),
+        ).fetchall()
+    matches = []
+    for row in rows:
+        listing = listing_out(row, org["lat"], org["lng"])
+        distance = listing["distance_km"]
+        if listing["minutes_left"] <= 0 or distance > radius:
+            continue
+        distance_score = max(0, 1 - distance / radius)
+        urgency_score = max(0, 1 - listing["minutes_left"] / (12 * 60))
+        score = 65 * distance_score + 25 * urgency_score + (10 if listing["is_free"] else 0)
+        reasons = []
+        if distance <= min(5, radius):
+            reasons.append("Nearby pickup")
+        if listing["minutes_left"] <= 3 * 60:
+            reasons.append("Pickup window closing")
+        if listing["is_free"]:
+            reasons.append("Free food")
+        if not reasons:
+            reasons.append("Available in your area")
+        matches.append({
+            **listing,
+            "match_score": round(score),
+            "match_reasons": reasons,
+        })
+    matches = merge_sort(matches, key=lambda listing: (-listing["match_score"], listing["minutes_left"]))
+    return JSONResponse(matches[:50])
+
+
+async def public_impact(request: Request):
+    with connect() as c:
+        active_donors = c.execute(
+            "SELECT COUNT(*) FROM orgs WHERE kind IN ('MARKET_VENDOR','WEDDING_VENUE','RESTAURANT')"
+        ).fetchone()[0]
+        active_receivers = c.execute(
+            "SELECT COUNT(*) FROM orgs WHERE kind IN ('NGO','INDIVIDUAL')"
+        ).fetchone()[0]
+        completed_pickups = c.execute(
+            "SELECT COUNT(*) FROM claims WHERE status='COMPLETED'"
+        ).fetchone()[0]
+        rescued = c.execute(
+            "SELECT l.unit, SUM(c.quantity) AS quantity FROM claims c "
+            "JOIN listings l ON l.id=c.listing_id WHERE c.status='COMPLETED' "
+            "GROUP BY l.unit ORDER BY l.unit"
+        ).fetchall()
+        plate_servings = c.execute(
+            "SELECT COALESCE(SUM(c.quantity),0) FROM claims c "
+            "JOIN listings l ON l.id=c.listing_id "
+            "WHERE c.status='COMPLETED' AND l.unit='plates'"
+        ).fetchone()[0]
+    return JSONResponse({
+        "completed_pickups": completed_pickups,
+        "active_donors": active_donors,
+        "active_receivers": active_receivers,
+        "rescued_quantity_by_unit": [
+            {"unit": row["unit"], "quantity": float(row["quantity"])} for row in rescued
+        ],
+        "plate_servings": float(plate_servings),
+        "plate_servings_note": "Counts completed quantities listed in plates; other units are not converted.",
+    })
+
+
+async def org_notifications(request: Request):
+    org_id = request.path_params["org_id"]
+    with connect() as c:
+        auth(c, org_id, request)
+        rows = c.execute(
+            "SELECT id,kind,title,body,listing_id,claim_id,created_at,read_at "
+            "FROM notifications WHERE org_id=? ORDER BY created_at DESC LIMIT 50",
+            (org_id,),
+        ).fetchall()
+        unread = c.execute(
+            "SELECT COUNT(*) FROM notifications WHERE org_id=? AND read_at IS NULL",
+            (org_id,),
+        ).fetchone()[0]
+    return JSONResponse({"items": [dict(row) for row in rows], "unread_count": unread})
+
+
+async def mark_notification_read(request: Request):
+    org_id, notification_id = request.path_params["org_id"], request.path_params["notification_id"]
+    with connect() as c:
+        auth(c, org_id, request)
+        updated = c.execute(
+            "UPDATE notifications SET read_at=? WHERE id=? AND org_id=? AND read_at IS NULL",
+            (utcnow().isoformat(), notification_id, org_id),
+        )
+        if not updated.rowcount and not c.execute(
+            "SELECT 1 FROM notifications WHERE id=? AND org_id=?",
+            (notification_id, org_id),
+        ).fetchone():
+            raise HTTPException(404, "Notification not found.")
+    return JSONResponse({"status": "read"})
+
+
+async def submit_report(request: Request):
+    org_id = request.path_params["org_id"]
+    p = await read_body(request, ReportCreate)
+    with connect() as c:
+        auth(c, org_id, request)
+        if p.subject_type == "LISTING":
+            listing = c.execute(
+                "SELECT id,org_id FROM listings WHERE id=?", (p.subject_id,),
+            ).fetchone()
+            if not listing:
+                raise HTTPException(404, "Listing not found.")
+            if listing["org_id"] == org_id:
+                raise HTTPException(422, "You cannot report your own listing.")
+            listing_id, rating_id = p.subject_id, None
+        else:
+            rating = c.execute(
+                "SELECT id,reviewer_org_id FROM ratings WHERE id=?", (p.subject_id,),
+            ).fetchone()
+            if not rating:
+                raise HTTPException(404, "Rating not found.")
+            if rating["reviewer_org_id"] == org_id:
+                raise HTTPException(422, "You cannot report your own rating.")
+            listing_id, rating_id = None, p.subject_id
+        existing = c.execute(
+            "SELECT 1 FROM user_reports WHERE reporter_org_id=? "
+            "AND ((listing_id IS NOT NULL AND listing_id=?) OR (rating_id IS NOT NULL AND rating_id=?))",
+            (org_id, listing_id, rating_id),
+        ).fetchone()
+        if existing:
+            raise HTTPException(409, "You have already reported this item.")
+        c.execute(
+            "INSERT INTO user_reports "
+            "(id,reporter_org_id,listing_id,rating_id,reason,details,created_at) VALUES (?,?,?,?,?,?,?)",
+            (new_id("rpt"), org_id, listing_id, rating_id, p.reason,
+             p.details.strip(), utcnow().isoformat()),
+        )
+    return JSONResponse({"status": "received"}, status_code=201)
 
 
 async def optimize_pickups(request: Request):
@@ -636,7 +869,7 @@ async def create_listing(request: Request):
     prepared = min(prepared, now)
     expires = sl.compute_expiry(item, prepared, p.storage, p.safe_hours_override)
     if expires <= now + timedelta(minutes=15):
-        raise HTTPException(422, "This food has too little safe time left to list (under 15 minutes).")
+        raise HTTPException(422, "This food has too little time left in the handling-guidance window to list (under 15 minutes).")
 
     with connect() as c:
         org = auth(c, org_id, request)
@@ -662,6 +895,23 @@ async def create_listing(request: Request):
             )
             if not attached.rowcount:
                 raise HTTPException(409, "That food image has already been attached to another listing.")
+        c.execute(
+            "INSERT INTO listing_safety "
+            "(listing_id,packaging_intact,clean_handling,no_visible_spoilage,temperature_c) "
+            "VALUES (?,?,?,?,?)",
+            (lid, int(p.packaging_intact), int(p.clean_handling),
+             int(p.no_visible_spoilage), p.temperature_c),
+        )
+        recipients = c.execute(
+            "SELECT id,lat,lng FROM orgs WHERE kind IN ('NGO','INDIVIDUAL')"
+        ).fetchall()
+        for recipient in recipients:
+            if haversine_km(recipient["lat"], recipient["lng"], org["lat"], org["lng"]) <= 25:
+                create_notification(
+                    c, recipient["id"], "NEW_LISTING", "New surplus food nearby",
+                    f"{p.title or item.label} is available from {org['name']}.",
+                    listing_id=lid,
+                )
         row = c.execute(LISTING_SELECT + " WHERE l.id=?", (lid,)).fetchone()
     return JSONResponse(listing_out(row), status_code=201)
 
@@ -741,7 +991,7 @@ async def update_listing(request: Request):
     prepared = min(prepared, now)
     expires = sl.compute_expiry(item, prepared, p.storage, p.safe_hours_override)
     if expires <= now + timedelta(minutes=15):
-        raise HTTPException(422, "This food has too little safe time left to keep listed (under 15 minutes).")
+        raise HTTPException(422, "This food has too little time left in the handling-guidance window to keep listed (under 15 minutes).")
 
     old_image_to_remove = None
     with connect() as c:
@@ -792,6 +1042,15 @@ async def update_listing(request: Request):
              int(item.veg if p.is_veg is None else p.is_veg), p.storage, prepared.isoformat(),
              expires.isoformat(), org["address"], org["lat"], org["lng"], listing_id, org_id),
         )
+        c.execute(
+            "INSERT INTO listing_safety "
+            "(listing_id,packaging_intact,clean_handling,no_visible_spoilage,temperature_c) "
+            "VALUES (?,?,?,?,?) ON CONFLICT(listing_id) DO UPDATE SET "
+            "packaging_intact=excluded.packaging_intact, clean_handling=excluded.clean_handling, "
+            "no_visible_spoilage=excluded.no_visible_spoilage, temperature_c=excluded.temperature_c",
+            (listing_id, int(p.packaging_intact), int(p.clean_handling),
+             int(p.no_visible_spoilage), p.temperature_c),
+        )
         row = c.execute(LISTING_SELECT + " WHERE l.id=?", (listing_id,)).fetchone()
     if old_image_to_remove:
         _remove_image_file(old_image_to_remove)
@@ -840,7 +1099,7 @@ async def reserve(request: Request):
         if l["org_id"] == me["id"]:
             raise HTTPException(400, "You cannot reserve your own listing")
         if parse_ts(l["expires_at"]) <= utcnow():
-            raise HTTPException(410, "This food is past its safe-to-eat time")
+            raise HTTPException(410, "This food is past the handling-guidance window")
         # The stock check and duplicate check share the atomic update.
         reservation_time = utcnow()
         cur = c.execute("UPDATE listings SET quantity_left = quantity_left - ? "
@@ -861,7 +1120,7 @@ async def reserve(request: Request):
             if not current or current["status"] != "ACTIVE":
                 raise HTTPException(404, "Listing not available")
             if parse_ts(current["expires_at"]) <= utcnow():
-                raise HTTPException(410, "This food is past its safe-to-eat time")
+                raise HTTPException(410, "This food is past the handling-guidance window")
             raise HTTPException(409, f"Only {current['quantity_left']:g} {l['unit']} left")
         cid = new_id("clm")
         c.execute(
@@ -870,7 +1129,12 @@ async def reserve(request: Request):
             (cid, listing_id, me["id"], p.quantity, round(p.quantity * l["price_per_unit"], 2),
              f"{random.randint(0, 9999):04d}", "RESERVED", utcnow().isoformat()))
         claim = c.execute("SELECT * FROM claims WHERE id=?", (cid,)).fetchone()
-        return JSONResponse(claim_out(c, claim), status_code=201)
+        create_notification(
+            c, l["org_id"], "NEW_RESERVATION", "Food reserved",
+            f"{me['name']} reserved {p.quantity:g} {l['unit']} of {l['title']}.",
+            listing_id=listing_id, claim_id=cid,
+        )
+        return JSONResponse(claim_out(c, claim, org_id), status_code=201)
 
 
 async def my_claims(request: Request):
@@ -879,7 +1143,7 @@ async def my_claims(request: Request):
     with connect() as c:
         auth(c, org_id, request)
         rows = c.execute("SELECT * FROM claims WHERE org_id=? ORDER BY created_at DESC", (org_id,)).fetchall()
-        return JSONResponse([claim_out(c, r) for r in rows])
+        return JSONResponse([claim_out(c, r, org_id) for r in rows])
 
 
 async def incoming_claims(request: Request):
@@ -889,7 +1153,7 @@ async def incoming_claims(request: Request):
         auth(c, org_id, request)
         rows = c.execute("""SELECT c.* FROM claims c JOIN listings l ON l.id=c.listing_id
                             WHERE l.org_id=? ORDER BY c.created_at DESC""", (org_id,)).fetchall()
-        return JSONResponse([claim_out(c, r) for r in rows])
+        return JSONResponse([claim_out(c, r, org_id) for r in rows])
 
 
 def set_claim(request: Request, action: str):
@@ -907,6 +1171,9 @@ def set_claim(request: Request, action: str):
             if cl["status"] != "RESERVED":
                 raise HTTPException(409, f"Reservation is already {cl['status']}")
             c.execute("UPDATE claims SET status='CONFIRMED' WHERE id=?", (claim_id,))
+            target_org_id = cl["org_id"]
+            notification_title = "Reservation confirmed"
+            notification_body = "The donor confirmed your food reservation."
         elif action == "pickup":
             if not is_donor:
                 raise HTTPException(403, "Only the donor can confirm pickup")
@@ -914,6 +1181,9 @@ def set_claim(request: Request, action: str):
                 raise HTTPException(409, f"Reservation is already {cl['status']}")
             c.execute("UPDATE claims SET status='PICKED_UP', picked_up_at=? WHERE id=?",
                       (utcnow().isoformat(), claim_id))
+            target_org_id = cl["org_id"]
+            notification_title = "Food marked as picked up"
+            notification_body = "The donor marked your reservation as picked up."
         elif action == "complete":
             if not is_receiver:
                 raise HTTPException(403, "Only the receiver can mark a reservation completed")
@@ -921,6 +1191,9 @@ def set_claim(request: Request, action: str):
                 raise HTTPException(409, "A reservation must be picked up before it can be completed")
             c.execute("UPDATE claims SET status='COMPLETED', completed_at=? WHERE id=?",
                       (utcnow().isoformat(), claim_id))
+            target_org_id = cl["donor_id"]
+            notification_title = "Pickup completed"
+            notification_body = "The receiver marked this food pickup as completed. You can now leave a rating."
         else:
             if not (is_donor or is_receiver):
                 raise HTTPException(403, "Not your reservation")
@@ -930,7 +1203,65 @@ def set_claim(request: Request, action: str):
                       (utcnow().isoformat(), claim_id))
             c.execute("UPDATE listings SET quantity_left = quantity_left + ? WHERE id=?",
                       (cl["quantity"], cl["listing_id"]))
-        return JSONResponse(claim_out(c, c.execute("SELECT * FROM claims WHERE id=?", (claim_id,)).fetchone()))
+            target_org_id = cl["org_id"] if is_donor else cl["donor_id"]
+            notification_title = "Reservation cancelled"
+            notification_body = "The other participant cancelled this reservation."
+        create_notification(
+            c, target_org_id, f"CLAIM_{action.upper()}", notification_title, notification_body,
+            listing_id=cl["listing_id"], claim_id=claim_id,
+        )
+        updated_claim = c.execute("SELECT * FROM claims WHERE id=?", (claim_id,)).fetchone()
+        return JSONResponse(claim_out(c, updated_claim, org_id))
+
+
+async def rate_claim(request: Request):
+    org_id, claim_id = request.path_params["org_id"], request.path_params["claim_id"]
+    p = await read_body(request, RatingCreate)
+    with connect() as c:
+        auth(c, org_id, request)
+        claim = c.execute(
+            "SELECT c.id,c.org_id AS receiver_id,c.status,l.org_id AS donor_id "
+            "FROM claims c JOIN listings l ON l.id=c.listing_id WHERE c.id=?",
+            (claim_id,),
+        ).fetchone()
+        if not claim:
+            raise HTTPException(404, "Reservation not found.")
+        if claim["status"] != "COMPLETED":
+            raise HTTPException(409, "Ratings are available after a pickup is completed.")
+        if org_id == claim["receiver_id"]:
+            target_id = claim["donor_id"]
+            if p.food_condition is None or p.listing_accuracy is None:
+                raise HTTPException(422, "Receivers must rate food condition and listing accuracy.")
+        elif org_id == claim["donor_id"]:
+            target_id = claim["receiver_id"]
+            if p.food_condition is not None or p.listing_accuracy is not None:
+                raise HTTPException(422, "Donors can rate pickup coordination only.")
+        else:
+            raise HTTPException(403, "Only participants in this completed pickup can leave a rating.")
+        if c.execute(
+            "SELECT 1 FROM ratings WHERE claim_id=? AND reviewer_org_id=?",
+            (claim_id, org_id),
+        ).fetchone():
+            raise HTTPException(409, "You have already rated this pickup.")
+        try:
+            c.execute(
+                "INSERT INTO ratings "
+                "(id,claim_id,reviewer_org_id,target_org_id,food_condition,listing_accuracy,coordination,comment,created_at) "
+                "VALUES (?,?,?,?,?,?,?,?,?)",
+                (new_id("rat"), claim_id, org_id, target_id, p.food_condition,
+                 p.listing_accuracy, p.coordination, p.comment.strip(), utcnow().isoformat()),
+            )
+        except sqlite3.IntegrityError as exc:
+            raise HTTPException(409, "You have already rated this pickup.") from exc
+        summary = c.execute(
+            "SELECT AVG(coordination) AS average,COUNT(*) AS count FROM ratings WHERE target_org_id=?",
+            (target_id,),
+        ).fetchone()
+    return JSONResponse({
+        "status": "rated",
+        "target_rating": round(float(summary["average"]), 1),
+        "rating_count": int(summary["count"]),
+    }, status_code=201)
 
 
 async def mark_picked_up(request: Request):
@@ -971,6 +1302,7 @@ routes = [
     Route("/api/health", health),
     Route("/api/catalog", catalog),
     Route("/api/areas", areas),
+    Route("/api/impact", public_impact),
     Route("/api/orgs", register, methods=["POST"]),
     Route("/api/login", login, methods=["POST"]),
     Route("/api/orgs/{org_id}/password", change_password, methods=["POST"]),
@@ -980,10 +1312,17 @@ routes = [
     Route("/api/admin/login", admin_login, methods=["POST"]),
     Route("/api/admin/accounts", admin_accounts),
     Route("/api/admin/reports", admin_daily_reports),
+    Route("/api/admin/flags", admin_flags),
+    Route("/api/admin/flags/{report_id}/resolve", admin_resolve_flag, methods=["POST"]),
     Route("/api/admin/analytics", admin_analytics),
     Route("/api/admin/accounts/{org_id}", admin_delete_account, methods=["DELETE"]),
     Route("/api/admin/accounts/{org_id}/password-reset", admin_reset_password, methods=["POST"]),
     Route("/api/orgs/nearby", nearby_orgs),
+    Route("/api/orgs/{org_id}/ratings", org_ratings),
+    Route("/api/orgs/{org_id}/recommendations", recommendations),
+    Route("/api/orgs/{org_id}/notifications", org_notifications),
+    Route("/api/orgs/{org_id}/notifications/{notification_id}/read", mark_notification_read, methods=["PUT"]),
+    Route("/api/orgs/{org_id}/reports", submit_report, methods=["POST"]),
     Route("/api/orgs/{org_id}/route-plan", optimize_pickups, methods=["POST"]),
     Route("/api/orgs/{org_id}/listings", org_listings, methods=["GET", "POST"]),
     Route("/api/orgs/{org_id}/listings/{listing_id}", update_listing, methods=["PUT"]),
@@ -995,6 +1334,7 @@ routes = [
     Route("/api/orgs/{org_id}/claims/{claim_id}/pickup", mark_picked_up, methods=["POST"]),
     Route("/api/orgs/{org_id}/claims/{claim_id}/complete", complete_claim, methods=["POST"]),
     Route("/api/orgs/{org_id}/claims/{claim_id}/cancel", cancel_claim, methods=["POST"]),
+    Route("/api/orgs/{org_id}/claims/{claim_id}/ratings", rate_claim, methods=["POST"]),
     Route("/api/listings", list_listings),
     Route("/api/listings/{listing_id}", get_listing),
     Route("/api/listings/{listing_id}/claims", reserve, methods=["POST"]),
