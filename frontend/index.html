@@ -21,10 +21,22 @@
     <div class="chips">
       <button id="locBtn" class="chip" title="Change location">📍 <span id="locLabel">Set location</span></button>
       <div class="profile-actions">
-        <button id="notificationsBtn" class="chip" type="button" aria-label="Notifications">🔔 <span id="notificationCount" class="notification-count" hidden>0</span></button>
-        <button id="languageBtn" class="chip" type="button" aria-label="Change language">ಕನ್ನಡ</button>
-        <button id="meBtn" class="chip" title="Your profile">👤 <span id="meLabel">Sign up</span></button>
+        <div class="header-action-group">
+          <button id="meBtn" class="chip" title="Your profile">👤 <span id="meLabel">Sign up</span></button>
+          <label class="language-picker chip" title="Choose language">
+            <span aria-hidden="true">🌐</span>
+            <select id="languageSelect" aria-label="Choose language">
+              <option value="en">English</option>
+              <option value="kn">ಕನ್ನಡ</option>
+              <option value="hi">हिन्दी</option>
+              <option value="mr">मराठी</option>
+            </select>
+          </label>
+        </div>
+        <div class="header-action-group">
+          <button id="notificationsBtn" class="chip" type="button" aria-label="Notifications">🔔 <span id="notificationCount" class="notification-count" hidden>0</span></button>
         <button id="themeBtn" class="chip theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><span aria-hidden="true">🌙</span></button>
+        </div>
       </div>
     </div>
   </header>

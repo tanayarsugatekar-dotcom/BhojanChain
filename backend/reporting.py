@@ -66,6 +66,37 @@ def generate_daily_report(report_date: date | None = None) -> dict:
     return report
 
 
+def daily_report_data(report_date: date) -> dict:
+    """Return a daily snapshot and its completed-pickup details from persisted records."""
+    report = generate_daily_report(report_date)
+    start_utc, end_utc = _utc_bounds(report_date)
+    with connect() as c:
+        quantities = c.execute(
+            "SELECT l.unit, SUM(c.quantity) AS quantity FROM claims c "
+            "JOIN listings l ON l.id=c.listing_id WHERE c.status='COMPLETED' "
+            "AND julianday(c.completed_at)>=julianday(?) "
+            "AND julianday(c.completed_at)<julianday(?) GROUP BY l.unit ORDER BY l.unit",
+            (start_utc, end_utc),
+        ).fetchall()
+        pickups = c.execute(
+            "SELECT l.title AS food, l.unit, c.quantity, donor.name AS donor, "
+            "receiver.name AS receiver, c.completed_at FROM claims c "
+            "JOIN listings l ON l.id=c.listing_id "
+            "JOIN orgs donor ON donor.id=l.org_id "
+            "JOIN orgs receiver ON receiver.id=c.org_id "
+            "WHERE c.status='COMPLETED' AND julianday(c.completed_at)>=julianday(?) "
+            "AND julianday(c.completed_at)<julianday(?) ORDER BY c.completed_at, c.id",
+            (start_utc, end_utc),
+        ).fetchall()
+    return {
+        "summary": report,
+        "rescued_quantity_by_unit": [
+            {"unit": row["unit"], "quantity": float(row["quantity"])} for row in quantities
+        ],
+        "completed_pickups": [dict(row) for row in pickups],
+    }
+
+
 def ensure_previous_day_report() -> None:
     report_date = datetime.now(IST).date() - timedelta(days=1)
     with connect() as c:

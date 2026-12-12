@@ -20,7 +20,7 @@ from starlette.exceptions import HTTPException
 from starlette.middleware import Middleware
 from starlette.middleware.cors import CORSMiddleware
 from starlette.requests import Request
-from starlette.responses import FileResponse, JSONResponse, PlainTextResponse
+from starlette.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
@@ -45,7 +45,8 @@ from areas import (
 )
 from algorithms import merge_sort
 from geo import haversine_km
-from reporting import ensure_previous_day_report, generate_analytics
+from pdf_reports import render_daily_report_pdf
+from reporting import IST, ensure_previous_day_report, generate_analytics
 from routing import (
     NoRoadRoute,
     OptimizerUnavailable,
@@ -507,6 +508,29 @@ async def admin_daily_reports(request: Request):
     return JSONResponse([dict(row) for row in rows])
 
 
+async def admin_daily_report_pdf(request: Request):
+    require_admin(request)
+    raw_report_date = request.path_params["report_date"]
+    try:
+        report_date = date.fromisoformat(raw_report_date)
+    except ValueError as exc:
+        raise HTTPException(422, "Report date must use YYYY-MM-DD format.") from exc
+    if report_date.isoformat() != raw_report_date:
+        raise HTTPException(422, "Report date must use YYYY-MM-DD format.")
+    if report_date > datetime.now(IST).date():
+        raise HTTPException(422, "Report date cannot be in the future.")
+    content = render_daily_report_pdf(report_date)
+    return Response(
+        content,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="bhojanchain-daily-report-{raw_report_date}.pdf"',
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "no-store",
+        },
+    )
+
+
 async def admin_flags(request: Request):
     require_admin(request)
     with connect() as c:
@@ -624,6 +648,16 @@ async def org_ratings(request: Request):
 async def recommendations(request: Request):
     org_id = request.path_params["org_id"]
     radius = q_float(request, "radius_km", default=25, gt=0, hi=200)
+    lat = q_float(request, "lat", lo=-90, hi=90)
+    lng = q_float(request, "lng", lo=-180, hi=180)
+    requested_quantity = q_float(request, "quantity", gt=0, hi=100000)
+    requested_unit = q_choice(request, "unit", {"kg", "litres", "plates", "pieces"})
+    max_load_kg = q_float(request, "max_load_kg", gt=0, hi=500)
+    if (lat is None) != (lng is None):
+        raise HTTPException(422, "lat and lng must be supplied together.")
+    if requested_quantity is not None and requested_unit is None:
+        raise HTTPException(422, "unit is required when quantity is supplied.")
+    quantity_factors = {"kg": 1, "litres": 1, "plates": 0.4, "pieces": 0.08}
     with connect() as c:
         org = auth(c, org_id, request)
         if org["kind"] not in {"NGO", "INDIVIDUAL"}:
@@ -633,15 +667,41 @@ async def recommendations(request: Request):
             + " WHERE l.status='ACTIVE' AND l.quantity_left>0 AND l.expires_at>?",
             (utcnow().isoformat(),),
         ).fetchall()
+    origin_lat = org["lat"] if lat is None else lat
+    origin_lng = org["lng"] if lng is None else lng
     matches = []
     for row in rows:
-        listing = listing_out(row, org["lat"], org["lng"])
+        listing = listing_out(row, origin_lat, origin_lng)
         distance = listing["distance_km"]
         if listing["minutes_left"] <= 0 or distance > radius:
             continue
-        distance_score = max(0, 1 - distance / radius)
-        urgency_score = max(0, 1 - listing["minutes_left"] / (12 * 60))
-        score = 65 * distance_score + 25 * urgency_score + (10 if listing["is_free"] else 0)
+        distance_score = max(0, 1 - distance / radius) * 35
+        urgency_score = max(0, 1 - listing["minutes_left"] / (12 * 60)) * 25
+        free_score = 10 if listing["is_free"] else 0
+        quantity_score = 10
+        quantity_reason = None
+        if requested_quantity is not None:
+            if listing["unit"] == requested_unit:
+                coverage = min(1, listing["quantity_left"] / requested_quantity)
+                quantity_score = coverage * 20
+                quantity_reason = (
+                    "Enough listed for your requested amount"
+                    if coverage == 1 else "Less available than your requested amount"
+                )
+            else:
+                quantity_score = 10
+                quantity_reason = "Quantity uses a different unit; compare before reserving"
+        load_kg = listing["quantity_left"] * quantity_factors[listing["unit"]]
+        load_score = 5
+        load_reason = None
+        if max_load_kg is not None:
+            load_fits = load_kg <= max_load_kg
+            load_score = 10 if load_fits else 0
+            load_reason = (
+                "Estimated load fits your stated capacity"
+                if load_fits else "Estimated load exceeds your stated capacity"
+            )
+        score = distance_score + urgency_score + free_score + quantity_score + load_score
         reasons = []
         if distance <= min(5, radius):
             reasons.append("Nearby pickup")
@@ -649,12 +709,17 @@ async def recommendations(request: Request):
             reasons.append("Pickup window closing")
         if listing["is_free"]:
             reasons.append("Free food")
+        if quantity_reason:
+            reasons.append(quantity_reason)
+        if load_reason:
+            reasons.append(load_reason)
         if not reasons:
             reasons.append("Available in your area")
         matches.append({
             **listing,
             "match_score": round(score),
             "match_reasons": reasons,
+            "estimated_load_kg": round(load_kg, 1),
         })
     matches = merge_sort(matches, key=lambda listing: (-listing["match_score"], listing["minutes_left"]))
     return JSONResponse(matches[:50])
@@ -1312,6 +1377,7 @@ routes = [
     Route("/api/admin/login", admin_login, methods=["POST"]),
     Route("/api/admin/accounts", admin_accounts),
     Route("/api/admin/reports", admin_daily_reports),
+    Route("/api/admin/reports/{report_date}/pdf", admin_daily_report_pdf),
     Route("/api/admin/flags", admin_flags),
     Route("/api/admin/flags/{report_id}/resolve", admin_resolve_flag, methods=["POST"]),
     Route("/api/admin/analytics", admin_analytics),

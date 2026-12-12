@@ -42,7 +42,6 @@ const COPY = {
     impactTransparencyTitle: 'Transparent impact reporting',
     impactTransparencyBody: 'Only completed reservations count as rescued food. Portion totals represent listings measured in plates; other units are not converted because portion sizes vary.',
     plateNote: 'Plate portions are counted as listed; other units are not converted.',
-    matchDisclosure: 'Suggestions use distance (65%), time-window urgency (25%) and free status (10%). They do not know recipient capacity or certify food safety.',
     notificationIntro: 'Browser alerts work while BhojanChain is open. Background push requires a push service.',
     enableAlerts: 'Enable browser alerts', alertsEnabled: 'Browser alerts enabled',
     viewNearbyFood: 'View nearby food', markRead: 'Mark read', allCaughtUp: 'You are all caught up.',
@@ -54,6 +53,10 @@ const COPY = {
     cancelledTitle: 'Reservation cancelled', cancelledBody: 'The other participant cancelled the reservation.',
     windowOpen: '🟢 Guidance window open', pickupSoon: '🟡 Plan pickup soon',
     windowClosing: '🔴 Pickup window closing', windowExpired: '⚫ Guidance expired',
+    requestedAmount: 'Amount needed (optional)', matchUnit: 'Unit',
+    pickupCapacity: 'Max pickup load (kg, optional)', applyMatch: 'Update recommendations',
+    estimatedLoad: 'Estimated full-listing load',
+    matchDisclosure: 'Scores weigh distance (35%), pickup-window urgency (25%), free status (10%), requested quantity (20%), and stated load capacity (10%). Load conversions are rough estimates; capacity and safety are not verified.',
   },
   kn: {
     find: '🔎 ಆಹಾರ ಹುಡುಕಿ', share: '➕ ಆಹಾರ ಹಂಚಿ', activity: '📋 ನನ್ನ ಚಟುವಟಿಕೆ',
@@ -78,7 +81,6 @@ const COPY = {
     impactTransparencyTitle: 'ಪಾರದರ್ಶಕ ಪ್ರಭಾವ ವರದಿ',
     impactTransparencyBody: 'ಪೂರ್ಣಗೊಂಡ ಕಾಯ್ದಿರಿಸುವಿಕೆಗಳನ್ನಷ್ಟೇ ಉಳಿಸಿದ ಆಹಾರವೆಂದು ಎಣಿಸುತ್ತೇವೆ. ತಟ್ಟೆಗಳಲ್ಲಿ ದಾಖಲಾದ ಪ್ರಮಾಣ ಮಾತ್ರ ತಟ್ಟೆ-ಪೋಷಣೆ; ಇತರ ಘಟಕಗಳನ್ನು ಊಟವೆಂದು ಪರಿವರ್ತಿಸುವುದಿಲ್ಲ.',
     plateNote: 'ಪಟ್ಟಿಯಲ್ಲಿ ತಟ್ಟೆಗಳಾಗಿ ದಾಖಲಿಸಿದ ಪ್ರಮಾಣವನ್ನಷ್ಟೇ ತಟ್ಟೆ-ಪೋಷಣೆ ಎಂದು ಎಣಿಸುತ್ತೇವೆ.',
-    matchDisclosure: 'ದೂರ (65%), ಮಾರ್ಗದರ್ಶಿ ಅವಧಿಯ ತುರ್ತು (25%) ಮತ್ತು ಉಚಿತ ಸ್ಥಿತಿ (10%) ಆಧರಿಸಿದ ಸಲಹೆಗಳು. ಸ್ವೀಕರಿಸುವವರ ಸಾಮರ್ಥ್ಯ ಅಥವಾ ಆಹಾರ ಸುರಕ್ಷತೆ ಇದರಿಂದ ದೃಢವಾಗುವುದಿಲ್ಲ.',
     notificationIntro: 'BhojanChain ತೆರೆದಿರುವಾಗ ಬ್ರೌಸರ್ ಎಚ್ಚರಿಕೆಗಳು ಬರುತ್ತವೆ. ಹಿನ್ನೆಲೆ ಪುಷ್‌ಗೆ ಪ್ರತ್ಯೇಕ ಸೇವೆ ಅಗತ್ಯ.',
     enableAlerts: 'ಬ್ರೌಸರ್ ಎಚ್ಚರಿಕೆಗಳನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ', alertsEnabled: 'ಬ್ರೌಸರ್ ಎಚ್ಚರಿಕೆಗಳು ಸಕ್ರಿಯ',
     viewNearbyFood: 'ಹತ್ತಿರದ ಆಹಾರ ನೋಡಿ', markRead: 'ಓದಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ', allCaughtUp: 'ಹೊಸ ಅಧಿಸೂಚನೆಗಳಿಲ್ಲ.',
@@ -90,6 +92,88 @@ const COPY = {
     cancelledTitle: 'ಕಾಯ್ದಿರಿಸುವಿಕೆ ರದ್ದಾಗಿದೆ', cancelledBody: 'ಇನ್ನೊಬ್ಬ ಭಾಗವಹಿಸಿದವರು ಕಾಯ್ದಿರಿಸುವಿಕೆಯನ್ನು ರದ್ದುಗೊಳಿಸಿದ್ದಾರೆ.',
     windowOpen: '🟢 ಮಾರ್ಗದರ್ಶಿ ಅವಧಿ ಚಾಲ್ತಿಯಲ್ಲಿದೆ', pickupSoon: '🟡 ಪಿಕಪ್ ಬೇಗ ಯೋಜಿಸಿ',
     windowClosing: '🔴 ಪಿಕಪ್ ಅವಧಿ ಮುಗಿಯುತ್ತಿದೆ', windowExpired: '⚫ ಮಾರ್ಗದರ್ಶಿ ಅವಧಿ ಮುಗಿದಿದೆ',
+    requestedAmount: 'ಬೇಕಾದ ಪ್ರಮಾಣ (ಐಚ್ಛಿಕ)', matchUnit: 'ಘಟಕ',
+    pickupCapacity: 'ಗರಿಷ್ಠ ಪಿಕಪ್ ತೂಕ (ಕೆ.ಜಿ., ಐಚ್ಛಿಕ)', applyMatch: 'ಶಿಫಾರಸುಗಳನ್ನು ನವೀಕರಿಸಿ',
+    estimatedLoad: 'ಪೂರ್ಣ ಪಟ್ಟಿಯ ಅಂದಾಜು ತೂಕ',
+    matchDisclosure: 'ಅಂಕಗಳಲ್ಲಿ ದೂರ (35%), ಪಿಕಪ್ ಅವಧಿಯ ತುರ್ತು (25%), ಉಚಿತ ಸ್ಥಿತಿ (10%), ಬೇಕಾದ ಪ್ರಮಾಣ (20%) ಮತ್ತು ತಿಳಿಸಿದ ಸಾಗಣೆ ಸಾಮರ್ಥ್ಯ (10%) ಸೇರಿವೆ. ತೂಕದ ಪರಿವರ್ತನೆ ಅಂದಾಜು ಮಾತ್ರ; ಸಾಮರ್ಥ್ಯ ಮತ್ತು ಆಹಾರ ಸುರಕ್ಷತೆ ಪರಿಶೀಲಿತವಲ್ಲ.',
+  },
+  hi: {
+    find: '🔎 भोजन खोजें', share: '➕ भोजन साझा करें', activity: '📋 मेरी गतिविधि',
+    network: '🤝 आस-पास का नेटवर्क', ride: '🛵 यात्रा लागत', guide: '⏳ उपयोग-अवधि मार्गदर्शिका',
+    impact: '🌱 हमारा प्रभाव', location: 'स्थान चुनें', notifications: 'सूचनाएँ',
+    impactTitle: 'मिलकर भोजन बचाएँ', match: 'सर्वोत्तम मिलान', matchScore: 'मिलान अंक', checklist: 'दाता की भोजन-देखभाल सूची',
+    checklistNote: 'ये दाता द्वारा बताई गई जाँच हैं, खाद्य-सुरक्षा प्रमाणपत्र नहीं।',
+    checklistComplete: '✓ दाता की जाँच सूची दर्ज है', checklistReview: '⚠ भोजन-देखभाल जाँच अधूरी',
+    checklistConfirmed: 'दाता के अनुसार पैकेजिंग सही है, भोजन स्वच्छता से संभाला गया और खराब होने के संकेत नहीं हैं।',
+    checklistMissing: 'कुछ देखभाल जाँच की पुष्टि नहीं हुई। स्वीकार करने से पहले सावधानी से जाँचें।',
+    checklistDisclaimer: 'यह जाँच खाद्य-सुरक्षा प्रमाणपत्र नहीं है। रोगाणु दिखाई नहीं दे सकते।',
+    impactCompleted: 'पूरी हुई पिकअप', impactPlates: 'दर्ज थाली-परिमाण',
+    impactDonors: 'दाता खाते', impactReceivers: 'प्राप्तकर्ता खाते',
+    impactRescued: 'पूरी पिकअप से बचाया गया भोजन', reportIssue: 'समस्या बताएँ', ratePickup: 'पिकअप को रेट करें',
+    foodCondition: 'सौंपते समय भोजन की स्थिति', listingAccuracy: 'सूची की सटीकता',
+    coordination: 'पिकअप समन्वय', feedback: 'प्रतिक्रिया साझा करने के लिए धन्यवाद।',
+    foodAverage: 'भोजन की स्थिति', accuracyAverage: 'सूची की सटीकता',
+    language: 'भाषा चुनें', impactKicker: 'बेलगावी भोजन बचाव',
+    impactIntro: 'नीचे के आँकड़े केवल पूरी हुई पिकअप गिनते हैं—सूचियाँ या आरक्षण नहीं।',
+    impactEmpty: 'अभी तक कोई भोजन पिकअप पूरी नहीं हुई।',
+    impactUnitNote: 'किलोग्राम, लीटर और नग अलग दिखाए जाते हैं; इन्हें भोजन या उत्सर्जन में नहीं बदला जाता।',
+    impactTransparencyTitle: 'पारदर्शी प्रभाव रिपोर्ट',
+    impactTransparencyBody: 'केवल पूरी हुई आरक्षण को बचाया गया भोजन माना जाता है। थाली की संख्या केवल थाली में दर्ज मात्रा को गिनती है; अन्य इकाइयाँ भोजन में नहीं बदली जातीं क्योंकि हिस्से अलग-अलग होते हैं।',
+    plateNote: 'थाली के हिस्से सूची में दर्ज मात्रा के अनुसार गिने जाते हैं; अन्य इकाइयाँ परिवर्तित नहीं की जातीं।',
+    notificationIntro: 'ब्राउज़र अलर्ट तभी आते हैं जब BhojanChain खुला हो। बैकग्राउंड पुश के लिए अलग सेवा चाहिए।',
+    enableAlerts: 'ब्राउज़र अलर्ट चालू करें', alertsEnabled: 'ब्राउज़र अलर्ट चालू हैं',
+    viewNearbyFood: 'आस-पास का भोजन देखें', markRead: 'पढ़ा हुआ चिह्नित करें', allCaughtUp: 'आपकी सभी सूचनाएँ देख ली गई हैं।',
+    newFoodTitle: 'पास में अतिरिक्त भोजन उपलब्ध', newFoodBody: 'आपके स्थान के पास अतिरिक्त भोजन उपलब्ध है।',
+    reservationTitle: 'भोजन आरक्षित', reservationBody: 'एक प्राप्तकर्ता ने आपकी सूची से भोजन आरक्षित किया।',
+    confirmedTitle: 'आरक्षण की पुष्टि हुई', confirmedBody: 'दाता ने आपके भोजन आरक्षण की पुष्टि की।',
+    pickedTitle: 'भोजन पिकअप के रूप में दर्ज', pickedBody: 'दाता ने आरक्षण को पिकअप के रूप में दर्ज किया।',
+    completedTitle: 'पिकअप पूरी हुई', completedBody: 'प्राप्तकर्ता ने पिकअप पूरी होने की पुष्टि की।',
+    cancelledTitle: 'आरक्षण रद्द', cancelledBody: 'दूसरे सहभागी ने आरक्षण रद्द किया।',
+    windowOpen: '🟢 मार्गदर्शन अवधि चालू', pickupSoon: '🟡 पिकअप जल्द तय करें',
+    windowClosing: '🔴 पिकअप अवधि समाप्त होने वाली है', windowExpired: '⚫ मार्गदर्शन अवधि समाप्त',
+    requestedAmount: 'आवश्यक मात्रा (वैकल्पिक)', matchUnit: 'इकाई',
+    pickupCapacity: 'अधिकतम पिकअप भार (किग्रा, वैकल्पिक)', applyMatch: 'सुझाव अपडेट करें',
+    estimatedLoad: 'पूरी सूची का अनुमानित भार',
+    matchDisclosure: 'अंक दूरी (35%), पिकअप समय की तात्कालिकता (25%), निःशुल्क स्थिति (10%), आवश्यक मात्रा (20%) और बताए गए भार (10%) पर आधारित हैं। भार परिवर्तन अनुमानित है; क्षमता और सुरक्षा सत्यापित नहीं हैं।',
+  },
+  mr: {
+    find: '🔎 अन्न शोधा', share: '➕ अन्न वाटा', activity: '📋 माझी हालचाल',
+    network: '🤝 जवळचे जाळे', ride: '🛵 प्रवास खर्च', guide: '⏳ वापर-अवधी मार्गदर्शक',
+    impact: '🌱 आपला प्रभाव', location: 'ठिकाण निवडा', notifications: 'सूचना',
+    impactTitle: 'एकत्रितपणे अन्न वाचवूया', match: 'सर्वोत्तम जुळणी', matchScore: 'जुळणी गुण', checklist: 'दाता अन्न-हाताळणी तपासणी',
+    checklistNote: 'या दात्याने नोंदवलेल्या तपासण्या आहेत; अन्न-सुरक्षा प्रमाणपत्र नाही.',
+    checklistComplete: '✓ दात्याची तपासणी नोंदवली', checklistReview: '⚠ हाताळणी तपासणी अपूर्ण',
+    checklistConfirmed: 'दात्याच्या मते पॅकेजिंग अखंड आहे, स्वच्छ हाताळणी झाली आणि दिसणारी नासाडी नाही.',
+    checklistMissing: 'काही हाताळणी तपासण्यांची खात्री झालेली नाही. स्वीकारण्यापूर्वी काळजीपूर्वक तपासा.',
+    checklistDisclaimer: 'ही तपासणी अन्न-सुरक्षा प्रमाणपत्र नाही. जंतू दिसतीलच असे नाही.',
+    impactCompleted: 'पूर्ण झालेल्या पिकअप', impactPlates: 'नोंदवलेली ताटातील प्रमाणे',
+    impactDonors: 'दाता खाती', impactReceivers: 'अन्न-स्वीकारकर्ता खाती',
+    impactRescued: 'पूर्ण पिकअपमधून वाचवलेले अन्न', reportIssue: 'समस्या नोंदवा', ratePickup: 'पिकअपला रेटिंग द्या',
+    foodCondition: 'हस्तांतरणावेळची अन्नाची स्थिती', listingAccuracy: 'यादीची अचूकता',
+    coordination: 'पिकअप समन्वय', feedback: 'अभिप्राय दिल्याबद्दल धन्यवाद.',
+    foodAverage: 'अन्नाची स्थिती', accuracyAverage: 'यादीची अचूकता',
+    language: 'भाषा निवडा', impactKicker: 'बेळगाव अन्न बचाव',
+    impactIntro: 'खालील प्रत्येक आकडा पूर्ण झालेल्या पिकअपमधून आहे—फक्त यादी किंवा आरक्षणातून नाही.',
+    impactEmpty: 'अद्याप अन्नाचा कोणताही पिकअप पूर्ण झालेला नाही.',
+    impactUnitNote: 'किलोग्रॅम, लिटर आणि नग स्वतंत्र दाखवले आहेत; त्यांचे जेवण किंवा उत्सर्जनात रूपांतर केलेले नाही.',
+    impactTransparencyTitle: 'पारदर्शक प्रभाव अहवाल',
+    impactTransparencyBody: 'फक्त पूर्ण झालेली आरक्षणे वाचवलेले अन्न म्हणून मोजली जातात. ताटातील प्रमाण फक्त ताटात नोंदवलेली संख्या मोजते; भागांचे आकार बदलतात म्हणून इतर एककांचे जेवणात रूपांतर केले जात नाही.',
+    plateNote: 'ताटातील प्रमाण यादीत नमूद केल्याप्रमाणे मोजले जाते; इतर एककांचे रूपांतर होत नाही.',
+    notificationIntro: 'BhojanChain उघडे असताना ब्राउझर सूचना येतात. पार्श्वभूमी पुशसाठी स्वतंत्र सेवा आवश्यक आहे.',
+    enableAlerts: 'ब्राउझर सूचना सुरू करा', alertsEnabled: 'ब्राउझर सूचना सुरू आहेत',
+    viewNearbyFood: 'जवळचे अन्न पहा', markRead: 'वाचले असे चिन्हांकित करा', allCaughtUp: 'तुमच्या सर्व सूचना पाहून झाल्या आहेत.',
+    newFoodTitle: 'जवळ अतिरिक्त अन्न उपलब्ध', newFoodBody: 'तुमच्या ठिकाणाजवळ अतिरिक्त अन्न उपलब्ध आहे.',
+    reservationTitle: 'अन्न आरक्षित झाले', reservationBody: 'एका स्वीकारकर्त्याने तुमच्या यादीतील अन्न आरक्षित केले.',
+    confirmedTitle: 'आरक्षण निश्चित झाले', confirmedBody: 'दात्याने तुमचे अन्न आरक्षण निश्चित केले.',
+    pickedTitle: 'अन्न पिकअप म्हणून नोंदले', pickedBody: 'दात्याने आरक्षण पिकअप म्हणून नोंदवले.',
+    completedTitle: 'पिकअप पूर्ण झाले', completedBody: 'स्वीकारकर्त्याने पिकअप पूर्ण झाल्याचे नोंदवले.',
+    cancelledTitle: 'आरक्षण रद्द झाले', cancelledBody: 'दुसऱ्या सहभागीने आरक्षण रद्द केले.',
+    windowOpen: '🟢 मार्गदर्शन कालावधी सुरू', pickupSoon: '🟡 पिकअप लवकर ठरवा',
+    windowClosing: '🔴 पिकअपची मुदत संपत आहे', windowExpired: '⚫ मार्गदर्शन कालावधी संपला',
+    requestedAmount: 'हवी असलेली मात्रा (ऐच्छिक)', matchUnit: 'एकक',
+    pickupCapacity: 'कमाल पिकअप वजन (किलो, ऐच्छिक)', applyMatch: 'शिफारसी अद्ययावत करा',
+    estimatedLoad: 'पूर्ण यादीचे अंदाजे वजन',
+    matchDisclosure: 'गुणांमध्ये अंतर (35%), पिकअप वेळेची निकड (25%), मोफत स्थिती (10%), हवी असलेली मात्रा (20%) आणि नमूद केलेली भारक्षमता (10%) विचारात घेतली आहे. वजन रूपांतरण अंदाजे आहे; क्षमता व सुरक्षितता तपासलेली नाही.',
   },
 };
 
@@ -99,11 +183,12 @@ const S = {
   ride: { from: '', to: '', kg: 20 },
   me: store.get('bc_me', null),
   admin: store.get('bc_admin', null),
-  language: store.get('bc_language', 'en'),
+  language: ['en', 'kn', 'hi', 'mr'].includes(store.get('bc_language', 'en')) ? store.get('bc_language', 'en') : 'en',
   theme: store.get('bc_theme', null),
   loc: store.get('bc_loc', null),
   tab: 'find',
   f: { radius: 10, group: '', veg: false, free: false, sort: 'auto' },
+  matchPrefs: store.get('bc_match_prefs', { quantity: '', unit: 'plates', capacityKg: '' }),
   net: { kind: '', radius: 15 },
   routeSelection: [],
   notificationCount: 0,
@@ -114,6 +199,572 @@ const S = {
   offlineListings: false,
 };
 const t = key => COPY[S.language]?.[key] || COPY.en[key] || key;
+const UI_PHRASES = {
+  kn: {
+    'Surplus food in Belagavi → people who need it': 'ಬೆಳಗಾವಿಯ ಹೆಚ್ಚುವರಿ ಆಹಾರ → ಅಗತ್ಯವಿರುವವರಿಗೆ',
+    'Sign up': 'ನೋಂದಣಿ', 'Log in / Sign up': 'ಲಾಗಿನ್ / ನೋಂದಣಿ', 'Your profile': 'ನಿಮ್ಮ ಪ್ರೊಫೈಲ್',
+    'Choose language': 'ಭಾಷೆ ಆಯ್ಕೆಮಾಡಿ', 'Find food': 'ಆಹಾರ ಹುಡುಕಿ', 'Share food': 'ಆಹಾರ ಹಂಚಿ',
+    'My activity': 'ನನ್ನ ಚಟುವಟಿಕೆ', 'Nearby network': 'ಹತ್ತಿರದ ಜಾಲ', 'Ride cost': 'ಪ್ರಯಾಣ ವೆಚ್ಚ',
+    'Shelf-life guide': 'ಆಹಾರದ ಅವಧಿ ಮಾರ್ಗದರ್ಶಿ', 'Our impact': 'ನಮ್ಮ ಪ್ರಭಾವ',
+    'Rescue food. Nourish communities.': 'ಆಹಾರ ಉಳಿಸಿ. ಸಮುದಾಯವನ್ನು ಪೋಷಿಸಿ.',
+    'Loading…': 'ಲೋಡ್ ಆಗುತ್ತಿದೆ…', 'Set your location': 'ನಿಮ್ಮ ಸ್ಥಳವನ್ನು ಆಯ್ಕೆಮಾಡಿ',
+    'Set location': 'ಸ್ಥಳ ಆಯ್ಕೆ', 'All food': 'ಎಲ್ಲಾ ಆಹಾರ', 'Cooked': 'ಬೇಯಿಸಿದ ಆಹಾರ',
+    'Raw / groceries': 'ಹಸಿ ಆಹಾರ / ದಿನಸಿ', 'Best match': 'ಉತ್ತಮ ಹೊಂದಾಣಿಕೆ',
+    'Nearest first': 'ಹತ್ತಿರದವು ಮೊದಲು', 'Expiring soonest': 'ಮೊದಲು ಅವಧಿ ಮುಗಿಯುವವು',
+    'Veg only': 'ಸಸ್ಯಾಹಾರ ಮಾತ್ರ', 'Free only': 'ಉಚಿತ ಮಾತ್ರ', 'Within 2 km': '2 ಕಿ.ಮೀ. ಒಳಗೆ',
+    'Within 5 km': '5 ಕಿ.ಮೀ. ಒಳಗೆ', 'Within 10 km': '10 ಕಿ.ಮೀ. ಒಳಗೆ',
+    'Within 25 km': '25 ಕಿ.ಮೀ. ಒಳಗೆ', 'Within 50 km': '50 ಕಿ.ಮೀ. ಒಳಗೆ',
+    'New donor': 'ಹೊಸ ದಾನಿ', 'Raw': 'ಹಸಿ ಆಹಾರ', 'Veg': 'ಸಸ್ಯಾಹಾರ', 'Non-veg': 'ಮಾಂಸಾಹಾರ',
+    'Reserve free': 'ಉಚಿತವಾಗಿ ಕಾಯ್ದಿರಿಸಿ', 'Reserve': 'ಕಾಯ್ದಿರಿಸಿ', 'Report issue': 'ಸಮಸ್ಯೆ ವರದಿ',
+    'Add pickup': 'ಪಿಕಪ್ ಸೇರಿಸಿ', 'Clear': 'ತೆರವುಗೊಳಿಸಿ', 'Optimize route': 'ಮಾರ್ಗವನ್ನು ಉತ್ತಮಗೊಳಿಸಿ',
+    'Plan multiple pickups': 'ಹಲವು ಪಿಕಪ್‌ಗಳನ್ನು ಯೋಜಿಸಿ',
+    'Select up to eight locations; the route returns to your saved NGO address.': 'ಎಂಟು ಸ್ಥಳಗಳವರೆಗೆ ಆಯ್ಕೆಮಾಡಿ; ಮಾರ್ಗವು ನಿಮ್ಮ NGO ವಿಳಾಸಕ್ಕೆ ಮರಳುತ್ತದೆ.',
+    'Nothing here right now': 'ಈಗ ಇಲ್ಲಿ ಏನೂ ಇಲ್ಲ', 'No surplus food listed': 'ಹೆಚ್ಚುವರಿ ಆಹಾರ ಪಟ್ಟಿ ಇಲ್ಲ',
+    'Cancel': 'ರದ್ದುಮಾಡಿ', 'Close': 'ಮುಚ್ಚಿ', 'Done': 'ಮುಗಿದಿದೆ', 'Save changes': 'ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಿ',
+    'Create profile': 'ಪ್ರೊಫೈಲ್ ರಚಿಸಿ', 'Log in': 'ಲಾಗಿನ್', 'Password': 'ಪಾಸ್‌ವರ್ಡ್',
+    'Name': 'ಹೆಸರು', 'Mobile number': 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ', 'Area of Belagavi': 'ಬೆಳಗಾವಿ ಪ್ರದೇಶ',
+    'Address (optional)': 'ವಿಳಾಸ (ಐಚ್ಛಿಕ)', 'Food type': 'ಆಹಾರದ ಪ್ರಕಾರ', 'Title': 'ಶೀರ್ಷಿಕೆ',
+    'Details': 'ವಿವರಗಳು', 'Unit': 'ಘಟಕ', 'Storage': 'ಸಂಗ್ರಹಣೆ', 'Vegetarian': 'ಸಸ್ಯಾಹಾರಿ',
+    'Give it away for free': 'ಉಚಿತವಾಗಿ ನೀಡಿ', 'Share surplus food': 'ಹೆಚ್ಚುವರಿ ಆಹಾರ ಹಂಚಿ',
+    'My reservations': 'ನನ್ನ ಕಾಯ್ದಿರಿಸುವಿಕೆಗಳು', 'Incoming reservations': 'ಬಂದ ಕಾಯ್ದಿರಿಸುವಿಕೆಗಳು',
+    'Confirm reservation': 'ಕಾಯ್ದಿರಿಸುವಿಕೆಯನ್ನು ದೃಢೀಕರಿಸಿ', 'Mark as picked up': 'ಪಿಕಪ್ ಆಗಿದೆ ಎಂದು ಗುರುತಿಸಿ',
+    'Mark completed': 'ಪೂರ್ಣವಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ', 'Reservation confirmed.': 'ಕಾಯ್ದಿರಿಸುವಿಕೆ ದೃಢವಾಗಿದೆ.',
+    'Account management': 'ಖಾತೆ ನಿರ್ವಹಣೆ', 'Reset password': 'ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸಿ',
+    'Delete account': 'ಖಾತೆ ಅಳಿಸಿ', 'Mark reviewed': 'ಪರಿಶೀಲಿಸಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ',
+    'Safety and trust reports': 'ಸುರಕ್ಷತೆ ಮತ್ತು ನಂಬಿಕೆ ವರದಿಗಳು', 'Daily report snapshots': 'ದೈನಂದಿನ ವರದಿ ಪ್ರತಿಗಳು',
+    'Report range': 'ವರದಿ ಅವಧಿ', 'Daily · 30 days': 'ದೈನಂದಿನ · 30 ದಿನಗಳು',
+    'Weekly · 12 weeks': 'ವಾರದ · 12 ವಾರಗಳು', 'Monthly · 12 months': 'ಮಾಸಿಕ · 12 ತಿಂಗಳುಗಳು',
+    'Yearly · 5 years': 'ವಾರ್ಷಿಕ · 5 ವರ್ಷಗಳು', 'Export analytics CSV': 'ವಿಶ್ಲೇಷಣೆ CSV ರಫ್ತು',
+    'Download daily PDF': 'ದೈನಂದಿನ PDF ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ', 'Download daily CSV': 'ದೈನಂದಿನ CSV ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ',
+    'Total donors': 'ಒಟ್ಟು ದಾನಿಗಳು', 'Total NGOs': 'ಒಟ್ಟು NGOಗಳು', 'Total listings': 'ಒಟ್ಟು ಪಟ್ಟಿಗಳು',
+    'Completed reservations': 'ಪೂರ್ಣಗೊಂಡ ಕಾಯ್ದಿರಿಸುವಿಕೆಗಳು', 'Rescued food by type and unit': 'ಪ್ರಕಾರ ಮತ್ತು ಘಟಕದಂತೆ ಉಳಿಸಿದ ಆಹಾರ',
+    'Food': 'ಆಹಾರ', 'No completed reservations recorded yet.': 'ಇನ್ನೂ ಪೂರ್ಣಗೊಂಡ ಕಾಯ್ದಿರಿಸುವಿಕೆಗಳಿಲ್ಲ.',
+    'Join BhojanChain': 'BhojanChain ಸೇರಿ', 'Who are you?': 'ನೀವು ಯಾರು?', 'Market vendor': 'ಮಾರುಕಟ್ಟೆ ಮಾರಾಟಗಾರ',
+    'Wedding venue': 'ಮದುವೆ ಸ್ಥಳ', 'Restaurant / dhaba': 'ರೆಸ್ಟೋರೆಂಟ್ / ಧಾಬಾ', 'NGO / shelter': 'NGO / ಆಶ್ರಯ ಕೇಂದ್ರ',
+    'Person / family in need': 'ಅಗತ್ಯವಿರುವ ವ್ಯಕ್ತಿ / ಕುಟುಂಬ', 'I have surplus food to give': 'ನೀಡಲು ನನ್ನ ಬಳಿ ಹೆಚ್ಚುವರಿ ಆಹಾರವಿದೆ',
+    'I need food': 'ನನಗೆ ಆಹಾರ ಬೇಕು', 'Pickup address (shown to receivers)': 'ಪಿಕಪ್ ವಿಳಾಸ (ಸ್ವೀಕರಿಸುವವರಿಗೆ ಕಾಣುತ್ತದೆ)',
+    'Create a password (6+ characters)': 'ಪಾಸ್‌ವರ್ಡ್ ರಚಿಸಿ (ಕನಿಷ್ಠ 6 ಅಕ್ಷರಗಳು)', 'Choose your area…': 'ನಿಮ್ಮ ಪ್ರದೇಶ ಆಯ್ಕೆಮಾಡಿ…',
+    'Already have an account?': 'ಈಗಾಗಲೇ ಖಾತೆ ಇದೆಯೇ?', 'Use my current location': 'ನನ್ನ ಪ್ರಸ್ತುತ ಸ್ಥಳ ಬಳಸಿ',
+    'Search your area': 'ನಿಮ್ಮ ಪ್ರದೇಶ ಹುಡುಕಿ', 'Where are you in Belagavi?': 'ಬೆಳಗಾವಿಯಲ್ಲಿ ನೀವು ಎಲ್ಲಿದ್ದೀರಿ?',
+    'Could not load the area list. Check your connection and reopen this.': 'ಪ್ರದೇಶಗಳ ಪಟ್ಟಿಯನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ. ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ತೆರೆಯಿರಿ.',
+    'How much do you need?': 'ನಿಮಗೆ ಎಷ್ಟು ಬೇಕು?', 'Show this pickup code to': 'ಈ ಪಿಕಪ್ ಕೋಡ್ ಅನ್ನು ತೋರಿಸಿ',
+    'Pickup ratings': 'ಪಿಕಪ್ ರೇಟಿಂಗ್‌ಗಳು', 'Report a review': 'ವಿಮರ್ಶೆ ವರದಿ ಮಾಡಿ', 'Report a listing issue': 'ಪಟ್ಟಿಯ ಸಮಸ್ಯೆ ವರದಿ ಮಾಡಿ',
+    'What is the concern?': 'ಸಮಸ್ಯೆ ಏನು?', 'Details (optional)': 'ವಿವರಗಳು (ಐಚ್ಛಿಕ)',
+    'Send report': 'ವರದಿ ಕಳುಹಿಸಿ', 'Thank you for sharing feedback.': 'ಪ್ರತಿಕ್ರಿಯೆ ಹಂಚಿಕೊಂಡಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದಗಳು.',
+    'Food condition at handover': 'ಹಸ್ತಾಂತರದ ಸಮಯದ ಆಹಾರದ ಸ್ಥಿತಿ', 'Listing accuracy': 'ಪಟ್ಟಿಯ ನಿಖರತೆ',
+    'Pickup coordination': 'ಪಿಕಪ್ ಸಮನ್ವಯ', 'Optimized food pickup route': 'ಉತ್ತಮಗೊಳಿಸಿದ ಆಹಾರ ಪಿಕಪ್ ಮಾರ್ಗ',
+    'Visiting order': 'ಭೇಟಿ ಕ್ರಮ', 'Open turn-by-turn directions in Google Maps': 'Google Maps‌ನಲ್ಲಿ ತಿರುವು-ತಿರುವಿನ ದಾರಿ ತೆರೆಯಿರಿ',
+    'Admin · Accounts & analytics': 'ನಿರ್ವಾಹಕ · ಖಾತೆಗಳು ಮತ್ತು ವಿಶ್ಲೇಷಣೆ', 'Daily report snapshots': 'ದೈನಂದಿನ ವರದಿ ಪ್ರತಿಗಳು',
+    'New accounts': 'ಹೊಸ ಖಾತೆಗಳು', 'New listings': 'ಹೊಸ ಪಟ್ಟಿಗಳು', 'Reservations': 'ಕಾಯ್ದಿರಿಸುವಿಕೆಗಳು',
+    'Picked up': 'ಪிகಪ್ ಮಾಡಲಾಗಿದೆ', 'Cancelled': 'ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ', 'Registered account': 'ನೋಂದಾಯಿತ ಖಾತೆ',
+    'You are all caught up.': 'ಹೊಸ ಅಧಿಸೂಚನೆಗಳಿಲ್ಲ.', 'of guidance window left': 'ಮಾರ್ಗದರ್ಶನ ಅವಧಿ ಬಾಕಿ',
+    'Past guidance window': 'ಮಾರ್ಗದರ್ಶನ ಅವಧಿ ಮುಗಿದಿದೆ', 'Notification': 'ಅಧಿಸೂಚನೆ',
+    'Enable browser alerts': 'ಬ್ರೌಸರ್ ಎಚ್ಚರಿಕೆಗಳನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ',
+    'Reserving food needs a free profile': 'ಆಹಾರ ಕಾಯ್ದಿರಿಸಲು ಉಚಿತ ಪ್ರೊಫೈಲ್ ಬೇಕು',
+    'Have surplus to give?': 'ನೀಡಲು ಹೆಚ್ಚುವರಿ ಆಹಾರವಿದೆಯೇ?',
+    'to see food near you, sorted by distance.': 'ದೂರದ ಕ್ರಮದಲ್ಲಿ ಹತ್ತಿರದ ಆಹಾರ ನೋಡಲು.',
+    'with these filters.': 'ಈ ಫಿಲ್ಟರ್‌ಗಳೊಂದಿಗೆ.',
+    'tailor recommendations': 'ಶಿಫಾರಸುಗಳನ್ನು ಹೊಂದಿಸಿ',
+    'Estimated full-listing load': 'ಪೂರ್ಣ ಪಟ್ಟಿಯ ಅಂದಾಜು ತೂಕ',
+    'Enough listed for your requested amount': 'ನೀವು ಕೇಳಿದ ಪ್ರಮಾಣಕ್ಕೆ ಸಾಕಷ್ಟು ಆಹಾರ ಇದೆ',
+    'Estimated load fits your stated capacity': 'ಅಂದಾಜು ತೂಕವು ತಿಳಿಸಿದ ಸಾಮರ್ಥ್ಯಕ್ಕೆ ಹೊಂದುತ್ತದೆ',
+    'Estimated load exceeds your stated capacity': 'ಅಂದಾಜು ತೂಕವು ತಿಳಿಸಿದ ಸಾಮರ್ಥ್ಯಕ್ಕಿಂತ ಹೆಚ್ಚಿದೆ',
+    'What food is it?': 'ಇದು ಯಾವ ಆಹಾರ?', 'Title (optional)': 'ಶೀರ್ಷಿಕೆ (ಐಚ್ಛಿಕ)',
+    'A clear photo helps nearby recipients identify the donation.': 'ಸ್ಪಷ್ಟ ಫೋಟೋ ಹತ್ತಿರದ ಸ್ವೀಕರಿಸುವವರಿಗೆ ಆಹಾರ ಗುರುತಿಸಲು ಸಹಾಯ ಮಾಡುತ್ತದೆ.',
+    'Quantity': 'ಪ್ರಮಾಣ', 'Your price per unit (₹)': 'ಪ್ರತಿ ಘಟಕದ ನಿಮ್ಮ ಬೆಲೆ (₹)',
+    'Normal market price (₹, optional)': 'ಸಾಮಾನ್ಯ ಮಾರುಕಟ್ಟೆ ಬೆಲೆ (₹, ಐಚ್ಛಿಕ)',
+    'How is it stored?': 'ಇದನ್ನು ಹೇಗೆ ಸಂಗ್ರಹಿಸಲಾಗಿದೆ?',
+    'Room temp / kept hot': 'ಕೊಠಡಿ ತಾಪಮಾನ / ಬಿಸಿಯಾಗಿ ಇರಿಸಲಾಗಿದೆ',
+    'Refrigerated / cold room': 'ರೆಫ್ರಿಜರೇಟರ್ / ತಂಪು ಕೊಠಡಿ',
+    'Cooked / bought how many hours ago?': 'ಎಷ್ಟು ಗಂಟೆಗಳ ಹಿಂದೆ ಬೇಯಿಸಲಾಗಿದೆ / ಖರೀದಿಸಲಾಗಿದೆ?',
+    'Packaging is intact': 'ಪ್ಯಾಕಿಂಗ್ ಅಖಂಡವಾಗಿದೆ',
+    'Handled and packed hygienically': 'ಸ್ವಚ್ಛವಾಗಿ ನಿರ್ವಹಿಸಿ ಪ್ಯಾಕ್ ಮಾಡಲಾಗಿದೆ',
+    'No visible spoilage or contamination': 'ಕಾಣುವ ಹಾಳಾಗುವಿಕೆ ಅಥವಾ ಮಾಲಿನ್ಯ ಇಲ್ಲ',
+    'Auto-set from the food type. Change if needed.': 'ಆಹಾರದ ಪ್ರಕಾರದಿಂದ ಸ್ವಯಂ ಆಯ್ಕೆ. ಅಗತ್ಯವಿದ್ದರೆ ಬದಲಾಯಿಸಿ.',
+    'Publish to nearby NGOs & people': 'ಹತ್ತಿರದ NGOಗಳು ಮತ್ತು ಜನರಿಗೆ ಪ್ರಕಟಿಸಿ',
+    'Nobody has reserved your food yet.': 'ಇನ್ನೂ ಯಾರೂ ನಿಮ್ಮ ಆಹಾರ ಕಾಯ್ದಿರಿಸಿಲ್ಲ.',
+    'Sign up or log in to see your reservations and listings.': 'ನಿಮ್ಮ ಕಾಯ್ದಿರಿಸುವಿಕೆಗಳು ಮತ್ತು ಪಟ್ಟಿಗಳನ್ನು ನೋಡಲು ನೋಂದಣಿ ಅಥವಾ ಲಾಗಿನ್ ಮಾಡಿ.',
+    'Pickup code': 'ಪಿಕಪ್ ಕೋಡ್', 'Mark picked up': 'ಪಿಕಪ್ ಆಗಿದೆ ಎಂದು ಗುರುತಿಸಿ',
+    'Mark completed': 'ಪೂರ್ಣವಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ', 'Optional comment': 'ಐಚ್ಛಿಕ ಅಭಿಪ್ರಾಯ',
+    'Submit rating': 'ರೇಟಿಂಗ್ ಸಲ್ಲಿಸಿ', 'Rate this pickup': 'ಈ ಪಿಕಪ್‌ಗೆ ರೇಟಿಂಗ್ ನೀಡಿ',
+    'Ratings are not proof of food safety.': 'ರೇಟಿಂಗ್‌ಗಳು ಆಹಾರ ಸುರಕ್ಷತೆಯ ಪುರಾವೆಯಲ್ಲ.',
+    'Reviewer identities are not shown.': 'ವಿಮರ್ಶಕರ ಗುರುತು ತೋರಿಸಲಾಗುವುದಿಲ್ಲ.',
+    'No pickup ratings yet.': 'ಇನ್ನೂ ಪಿಕಪ್ ರೇಟಿಂಗ್‌ಗಳಿಲ್ಲ.',
+    'Call them directly to coordinate.': 'ಸಮನ್ವಯಕ್ಕಾಗಿ ಅವರಿಗೆ ನೇರವಾಗಿ ಕರೆ ಮಾಡಿ.',
+    'Everyone': 'ಎಲ್ಲರೂ', 'Type': 'ಪ್ರಕಾರ', 'Sort': 'ವಿಂಗಡಿಸಿ',
+    'Estimate what a Rapido or Uber ride costs to move food between two parts of Belagavi.': 'ಬೆಳಗಾವಿಯ ಎರಡು ಭಾಗಗಳ ನಡುವೆ ಆಹಾರ ಸಾಗಿಸಲು Rapido ಅಥವಾ Uber ಪ್ರಯಾಣದ ಅಂದಾಜು ವೆಚ್ಚ ನೋಡಿ.',
+    'Handling-time guidance': 'ಆಹಾರ ನಿರ್ವಹಣಾ ಸಮಯದ ಮಾರ್ಗದರ್ಶನ',
+    'Notification permission was not granted.': 'ಅಧಿಸೂಚನೆ ಅನುಮತಿ ನೀಡಲಾಗಿಲ್ಲ.',
+    'Browser alerts enabled while the app is open.': 'ಆ್ಯಪ್ ತೆರೆದಿರುವಾಗ ಬ್ರೌಸರ್ ಎಚ್ಚರಿಕೆಗಳು ಸಕ್ರಿಯವಾಗಿವೆ.',
+    'Switch to light mode': 'ಬೆಳಕು ಮೋಡ್‌ಗೆ ಬದಲಿಸಿ', 'Switch to dark mode': 'ಕತ್ತಲೆ ಮೋಡ್‌ಗೆ ಬದಲಿಸಿ',
+    'Where are you in Belagavi?': 'ಬೆಳಗಾವಿಯಲ್ಲಿ ನೀವು ಎಲ್ಲಿದ್ದೀರಿ?',
+    'Reserving food needs a free profile (NGO or person in need). Have surplus to give? Sign up as a market vendor, wedding venue or restaurant. ': 'ಆಹಾರ ಕಾಯ್ದಿರಿಸಲು ಉಚಿತ ಪ್ರೊಫೈಲ್ (NGO ಅಥವಾ ಅಗತ್ಯವಿರುವ ವ್ಯಕ್ತಿ) ಬೇಕು. ನೀಡಲು ಹೆಚ್ಚುವರಿ ಆಹಾರವಿದೆಯೇ? ಮಾರುಕಟ್ಟೆ ಮಾರಾಟಗಾರ, ಮದುವೆ ಸ್ಥಳ ಅಥವಾ ರೆಸ್ಟೋರೆಂಟ್ ಆಗಿ ನೋಂದಾಯಿಸಿ. ',
+    'Try a wider distance, or check back soon – listings appear as markets and wedding venues finish service.': 'ದೂರವನ್ನು ಹೆಚ್ಚಿಸಿ ಅಥವಾ ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ – ಮಾರುಕಟ್ಟೆಗಳು ಮತ್ತು ಮದುವೆ ಸ್ಥಳಗಳ ಸೇವೆ ಮುಗಿದಂತೆ ಹೊಸ ಪಟ್ಟಿಗಳು ಕಾಣಿಸುತ್ತವೆ.',
+    'We show food, NGOs, markets and wedding venues near the area you pick.': 'ನೀವು ಆಯ್ಕೆಮಾಡಿದ ಪ್ರದೇಶದ ಹತ್ತಿರದ ಆಹಾರ, NGOಗಳು, ಮಾರುಕಟ್ಟೆಗಳು ಮತ್ತು ಮದುವೆ ಸ್ಥಳಗಳನ್ನು ತೋರಿಸುತ್ತೇವೆ.',
+    'Area centres are approximate (about 1 km).': 'ಪ್ರದೇಶ ಕೇಂದ್ರಗಳು ಅಂದಾಜು (ಸುಮಾರು 1 ಕಿ.ಮೀ.).',
+    'No Belagavi area matches that.': 'ಬೆಳಗಾವಿಯಲ್ಲಿ ಆ ಪ್ರದೇಶ ಹೊಂದಿಕೆಯಾಗಲಿಲ್ಲ.',
+    'Locating…': 'ಸ್ಥಳ ಹುಡುಕಲಾಗುತ್ತಿದೆ…', 'Already have an account?': 'ಈಗಾಗಲೇ ಖಾತೆ ಇದೆಯೇ?',
+    'New here?': 'ಹೊಸದಾಗಿ ಬಂದಿದ್ದೀರಾ?', 'Create an account': 'ಖಾತೆ ರಚಿಸಿ',
+    'Forgot your password?': 'ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿರಾ?', 'Admin login': 'ನಿರ್ವಾಹಕ ಲಾಗಿನ್',
+    'Reset your password': 'ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸಿ', 'Change password': 'ಪಾಸ್‌ವರ್ಡ್ ಬದಲಿಸಿ',
+    'Current password': 'ಪ್ರಸ್ತುತ ಪಾಸ್‌ವರ್ಡ್', 'New password (8+ characters)': 'ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ (ಕನಿಷ್ಠ 8 ಅಕ್ಷರಗಳು)',
+    'Confirm new password': 'ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ ದೃಢೀಕರಿಸಿ', 'Update password': 'ಪಾಸ್‌ವರ್ಡ್ ನವೀಕರಿಸಿ',
+    'Edit profile location': 'ಪ್ರೊಫೈಲ್ ಸ್ಥಳ ಸಂಪಾದಿಸಿ', 'Street, house/shop or landmark': 'ರಸ್ತೆ, ಮನೆ/ಅಂಗಡಿ ಅಥವಾ ಗುರುತುಸ್ಥಳ',
+    'Save location': 'ಸ್ಥಳ ಉಳಿಸಿ', 'Edit address & location': 'ವಿಳಾಸ ಮತ್ತು ಸ್ಥಳ ಸಂಪಾದಿಸಿ',
+    'Your account is saved on the server.': 'ನಿಮ್ಮ ಖಾತೆ ಸರ್ವರ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ.',
+    'Log out here and log in again any time, on any phone, with your mobile number and password.': 'ಯಾವುದೇ ಸಮಯದಲ್ಲಿ, ಯಾವುದೇ ಫೋನ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ಬಳಸಿ ಲಾಗ್‌ಔಟ್ ಮಾಡಿ ಮತ್ತೆ ಲಾಗಿನ್ ಆಗಬಹುದು.',
+    'Log out': 'ಲಾಗ್‌ಔಟ್', 'Open admin accounts': 'ನಿರ್ವಾಹಕ ಖಾತೆಗಳನ್ನು ತೆರೆಯಿರಿ',
+    'Edit food listing': 'ಆಹಾರ ಪಟ್ಟಿಯನ್ನು ಸಂಪಾದಿಸಿ', 'Replace food image': 'ಆಹಾರದ ಫೋಟೋ ಬದಲಿಸಿ',
+    'Food type': 'ಆಹಾರದ ಪ್ರಕಾರ', 'Total quantity': 'ಒಟ್ಟು ಪ್ರಮಾಣ', 'Price per unit': 'ಪ್ರತಿ ಘಟಕದ ಬೆಲೆ',
+    'Safe-hours limit': 'ಸುರಕ್ಷಿತ ಗಂಟೆಗಳ ಮಿತಿ', 'Already reserved or picked-up quantity cannot be removed.': 'ಈಗಾಗಲೇ ಕಾಯ್ದಿರಿಸಿದ ಅಥವಾ ಪಿಕಪ್ ಮಾಡಿದ ಪ್ರಮಾಣವನ್ನು ತೆಗೆದುಹಾಕಲಾಗುವುದಿಲ್ಲ.',
+    'Estimate only, from typical Karnataka city fares.': 'ಕರ್ನಾಟಕ ನಗರದ ಸಾಮಾನ್ಯ ದರಗಳ ಆಧಾರದ ಅಂದಾಜು ಮಾತ್ರ.',
+    'This load is too big for one ride; split it or use a pickup van.': 'ಈ ಭಾರ ಒಂದೇ ಪ್ರಯಾಣಕ್ಕೆ ಹೆಚ್ಚು; ಹಂಚಿ ಅಥವಾ ಪಿಕಪ್ ವ್ಯಾನ್ ಬಳಸಿ.',
+    'Pickup from': 'ಇಲ್ಲಿಂದ ಪಿಕಪ್', 'Deliver to': 'ಇಲ್ಲಿಗೆ ತಲುಪಿಸಿ',
+    'Load (kg). 1 plate is about 0.4 kg': 'ಭಾರ (ಕೆ.ಜಿ.). 1 ತಟ್ಟೆ ಸುಮಾರು 0.4 ಕೆ.ಜಿ.',
+    'Room temp / hot': 'ಕೊಠಡಿ ತಾಪಮಾನ / ಬಿಸಿ', 'Fridge / cold': 'ಫ್ರಿಜ್ / ತಂಪು',
+    'These are guidelines, not guarantees.': 'ಇವು ಮಾರ್ಗಸೂಚಿಗಳು, ಖಾತರಿಗಳಲ್ಲ.',
+    'Log in as admin': 'ನಿರ್ವಾಹಕರಾಗಿ ಲಾಗಿನ್ ಮಾಡಿ', 'Your price per unit (₹)': 'ಪ್ರತಿ ಘಟಕದ ನಿಮ್ಮ ಬೆಲೆ (₹)',
+    'Share surplus food': 'ಹೆಚ್ಚುವರಿ ಆಹಾರ ಹಂಚಿ', 'Posting as': 'ಇವರಾಗಿ ಪ್ರಕಟಿಸಲಾಗುತ್ತಿದೆ',
+    'Pickup is from your registered location.': 'ಪಿಕಪ್ ನಿಮ್ಮ ನೋಂದಾಯಿತ ಸ್ಥಳದಿಂದ.',
+    'Title (optional)': 'ಶೀರ್ಷಿಕೆ (ಐಚ್ಛಿಕ)', 'Details (optional)': 'ವಿವರಗಳು (ಐಚ್ಛಿಕ)',
+    'Give it away for free': 'ಉಚಿತವಾಗಿ ನೀಡಿ', 'Your own safe-hours limit (optional)': 'ನಿಮ್ಮ ಸುರಕ್ಷಿತ ಗಂಟೆಗಳ ಮಿತಿ (ಐಚ್ಛಿಕ)',
+    'No visible spoilage or contamination': 'ಕಾಣುವ ಹಾಳಾಗುವಿಕೆ ಅಥವಾ ಮಾಲಿನ್ಯ ಇಲ್ಲ',
+    'Only participants in this completed pickup can rate it. Ratings are not proof of food safety.': 'ಪೂರ್ಣಗೊಂಡ ಪಿಕಪ್‌ನ ಭಾಗವಹಿಸಿದವರು ಮಾತ್ರ ರೇಟಿಂಗ್ ನೀಡಬಹುದು. ರೇಟಿಂಗ್ ಆಹಾರ ಸುರಕ್ಷತೆಯ ಪುರಾವೆಯಲ್ಲ.',
+    'Keep feedback respectful and specific.': 'ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ಗೌರವಯುತವಾಗಿ ಮತ್ತು ಸ್ಪಷ್ಟವಾಗಿ ನೀಡಿ.',
+    'Reservations on my food': 'ನನ್ನ ಆಹಾರದ ಕಾಯ್ದಿರಿಸುವಿಕೆಗಳು', 'My listings': 'ನನ್ನ ಪಟ್ಟಿಗಳು',
+    'You have not shared anything yet. Use the Share food tab.': 'ನೀವು ಇನ್ನೂ ಏನನ್ನೂ ಹಂಚಿಲ್ಲ. ಆಹಾರ ಹಂಚಿಕೆ ಟ್ಯಾಬ್ ಬಳಸಿ.',
+    'You have not reserved any food yet. Find some in the Find food tab.': 'ನೀವು ಇನ್ನೂ ಆಹಾರ ಕಾಯ್ದಿರಿಸಿಲ್ಲ. ಆಹಾರ ಹುಡುಕಿ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ನೋಡಿ.',
+    'Take down': 'ತೆಗೆದುಹಾಕಿ', 'Delete': 'ಅಳಿಸಿ', 'Edit': 'ಸಂಪಾದಿಸಿ',
+    'Set your location to see NGOs, markets, wedding venues and restaurants around you.': 'ನಿಮ್ಮ ಸುತ್ತಲಿನ NGOಗಳು, ಮಾರುಕಟ್ಟೆಗಳು, ಮದುವೆ ಸ್ಥಳಗಳು ಮತ್ತು ರೆಸ್ಟೋರೆಂಟ್‌ಗಳನ್ನು ನೋಡಲು ಸ್ಥಳ ಆಯ್ಕೆಮಾಡಿ.',
+    'Organisations registered near': 'ಇಲ್ಲಿ ನೋಂದಾಯಿಸಿದ ಸಂಸ್ಥೆಗಳು',
+    'Estimate what a Rapido or Uber ride costs to move food between two parts of Belagavi.': 'ಬೆಳಗಾವಿಯ ಎರಡು ಭಾಗಗಳ ನಡುವೆ ಆಹಾರ ಸಾಗಿಸಲು Rapido ಅಥವಾ Uber ಪ್ರಯಾಣದ ಅಂದಾಜು ವೆಚ್ಚ ನೋಡಿ.',
+    'Could not load the Belagavi area list. Check your connection and reopen this tab.': 'ಬೆಳಗಾವಿ ಪ್ರದೇಶಗಳ ಪಟ್ಟಿ ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಈ ಟ್ಯಾಬ್ ಮತ್ತೆ ತೆರೆಯಿರಿ.',
+    'BhojanChain counts from when the food was cooked (or bought) and applies conservative time limits.': 'ಆಹಾರ ಬೇಯಿಸಿದ (ಅಥವಾ ಖರೀದಿಸಿದ) ಸಮಯದಿಂದ ಎಣಿಸಿ BhojanChain ಎಚ್ಚರಿಕೆಯ ಸಮಯ ಮಿತಿಗಳನ್ನು ಅನ್ವಯಿಸುತ್ತದೆ.',
+    'Listings show a live guidance-window countdown; this cannot confirm that food is safe.': 'ಪಟ್ಟಿಗಳು ಮಾರ್ಗದರ್ಶನ ಅವಧಿಯ ಲೈವ್ ಎಣಿಕೆಯನ್ನು ತೋರಿಸುತ್ತವೆ; ಇದು ಆಹಾರ ಸುರಕ್ಷತೆಯನ್ನು ಖಚಿತಪಡಿಸುವುದಿಲ್ಲ.',
+    'Donors can shorten the limit but never extend it, and listings are hidden when the window expires.': 'ದಾನಿಗಳು ಮಿತಿಯನ್ನು ಕಡಿಮೆ ಮಾಡಬಹುದು, ಹೆಚ್ಚಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ; ಅವಧಿ ಮುಗಿದಾಗ ಪಟ್ಟಿಗಳನ್ನು ಮರೆಮಾಡಲಾಗುತ್ತದೆ.',
+    'Time, storage, temperature and transport all matter.': 'ಸಮಯ, ಸಂಗ್ರಹಣೆ, ತಾಪಮಾನ ಮತ್ತು ಸಾಗಣೆ ಎಲ್ಲವೂ ಮುಖ್ಯ.',
+    'Do not rely on a photo, checklist, smell or taste to prove food is safe; follow local food-safety guidance, and discard food when its handling history is uncertain.': 'ಫೋಟೋ, ಪರಿಶೀಲನಾ ಪಟ್ಟಿ, ವಾಸನೆ ಅಥವಾ ರುಚಿಯಿಂದ ಆಹಾರ ಸುರಕ್ಷಿತವೆಂದು ತೀರ್ಮಾನಿಸಬೇಡಿ; ಸ್ಥಳೀಯ ಆಹಾರ ಸುರಕ್ಷತಾ ಮಾರ್ಗದರ್ಶನ ಪಾಲಿಸಿ ಮತ್ತು ನಿರ್ವಹಣೆಯ ಇತಿಹಾಸ ತಿಳಿಯದಿದ್ದರೆ ಆಹಾರ ತ್ಯಜಿಸಿ.',
+    'No records in this range.': 'ಈ ಅವಧಿಯಲ್ಲಿ ದಾಖಲೆಗಳಿಲ್ಲ.',
+    'Total donors': 'ಒಟ್ಟು ದಾನಿಗಳು', 'Total NGOs': 'ಒಟ್ಟು NGOಗಳು', 'Total listings': 'ಒಟ್ಟು ಪಟ್ಟಿಗಳು',
+    'Completed reservations': 'ಪೂರ್ಣಗೊಂಡ ಕಾಯ್ದಿರಿಸುವಿಕೆಗಳು', 'Quantity rescued, by unit': 'ಘಟಕದಂತೆ ಉಳಿಸಿದ ಪ್ರಮಾಣ',
+    'Completed reservations trend': 'ಪೂರ್ಣಗೊಂಡ ಕಾಯ್ದಿರಿಸುವಿಕೆಗಳ ಪ್ರವೃತ್ತಿ',
+    'Food distribution by completed reservations': 'ಪೂರ್ಣಗೊಂಡ ಕಾಯ್ದಿರಿಸುವಿಕೆಗಳ ಆಹಾರ ಹಂಚಿಕೆ',
+    'Rescued food by type and unit': 'ಪ್ರಕಾರ ಮತ್ತು ಘಟಕದಂತೆ ಉಳಿಸಿದ ಆಹಾರ',
+    'No completed reservations recorded yet.': 'ಇನ್ನೂ ಪೂರ್ಣಗೊಂಡ ಕಾಯ್ದಿರಿಸುವಿಕೆಗಳಿಲ್ಲ.',
+    'No daily snapshots yet.': 'ಇನ್ನೂ ದೈನಂದಿನ ವರದಿ ಪ್ರತಿಗಳಿಲ್ಲ.',
+    'Safety and trust reports': 'ಸುರಕ್ಷತೆ ಮತ್ತು ನಂಬಿಕೆ ವರದಿಗಳು',
+    'No reports.': 'ವರದಿಗಳಿಲ್ಲ.', 'No accounts.': 'ಖಾತೆಗಳಿಲ್ಲ.',
+    'Period: daily · report dates use India time.': 'ಅವಧಿ: ದೈನಂದಿನ · ವರದಿ ದಿನಾಂಕಗಳು ಭಾರತದ ಸಮಯದಲ್ಲಿವೆ.',
+    'Mark reviewed': 'ಪರಿಶೀಲಿಸಲಾಗಿದೆ ಎಂದು ಗುರುತಿಸಿ', 'Reported by': 'ವರದಿ ಮಾಡಿದವರು',
+    'Account management': 'ಖಾತೆ ನಿರ್ವಹಣೆ', 'Close': 'ಮುಚ್ಚಿ',
+    'FREE': 'ಉಚಿತ', 'Free': 'ಉಚಿತ', 'Reserved': 'ಕಾಯ್ದಿರಿಸಲಾಗಿದೆ',
+    'Confirmed': 'ದೃಢೀಕರಿಸಲಾಗಿದೆ', 'Picked up': 'ಪಿಕಪ್ ಆಗಿದೆ', 'Completed': 'ಪೂರ್ಣಗೊಂಡಿದೆ',
+    'Cancelled': 'ರದ್ದಾಗಿದೆ', 'Rated': 'ರೇಟಿಂಗ್ ನೀಡಲಾಗಿದೆ', 'Expired': 'ಅವಧಿ ಮುಗಿದಿದೆ',
+    ' listings near ': ' ಪಟ್ಟಿಗಳು ಹತ್ತಿರ ', ' listings': ' ಪಟ್ಟಿಗಳು',
+    'left in guidance window': 'ಮಾರ್ಗದರ್ಶನ ಅವಧಿ ಬಾಕಿ', 'guidance window passed': 'ಮಾರ್ಗದರ್ಶನ ಅವಧಿ ಮುಗಿದಿದೆ',
+    'Handling guidance expires': 'ನಿರ್ವಹಣಾ ಮಾರ್ಗದರ್ಶನ ಮುಗಿಯುವ ಸಮಯ',
+    'kept cold': 'ತಂಪಾಗಿ ಇಡಲಾಗಿದೆ', 'room temp / hot-held': 'ಕೊಠಡಿ ತಾಪಮಾನ / ಬಿಸಿಯಾಗಿ ಇರಿಸಲಾಗಿದೆ',
+    'Donor-reported temperature:': 'ದಾನಿ ವರದಿ ಮಾಡಿದ ತಾಪಮಾನ:',
+    '(not independently verified).': '(ಸ್ವತಂತ್ರವಾಗಿ ಪರಿಶೀಲಿಸಿಲ್ಲ).',
+    'Pickup ride estimate': 'ಪಿಕಪ್ ಪ್ರಯಾಣದ ಅಂದಾಜು',
+    'too much load': 'ಭಾರ ಹೆಚ್ಚು', 'cheapest that fits': 'ಹೊಂದುವ ಕಡಿಮೆ ವೆಚ್ಚದ ಆಯ್ಕೆ',
+    'Saved profile no longer exists. Please log in again.': 'ಉಳಿಸಿದ ಪ್ರೊಫೈಲ್ ಇಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಲಾಗಿನ್ ಮಾಡಿ.',
+    'Estimate only, from typical Karnataka city fares.': 'ಕರ್ನಾಟಕ ನಗರದ ಸಾಮಾನ್ಯ ದರಗಳ ಆಧಾರದ ಅಂದಾಜು ಮಾತ್ರ.',
+  },
+  hi: {
+    'Surplus food in Belagavi → people who need it': 'बेलगावी का अतिरिक्त भोजन → ज़रूरतमंद लोगों तक',
+    'Sign up': 'साइन अप', 'Log in / Sign up': 'लॉग इन / साइन अप', 'Your profile': 'आपकी प्रोफ़ाइल',
+    'Choose language': 'भाषा चुनें', 'Find food': 'भोजन खोजें', 'Share food': 'भोजन साझा करें',
+    'My activity': 'मेरी गतिविधि', 'Nearby network': 'आस-पास का नेटवर्क', 'Ride cost': 'यात्रा लागत',
+    'Shelf-life guide': 'उपयोग-अवधि मार्गदर्शिका', 'Our impact': 'हमारा प्रभाव',
+    'Rescue food. Nourish communities.': 'भोजन बचाएँ। समुदायों को पोषण दें।',
+    'Loading…': 'लोड हो रहा है…', 'Set your location': 'अपना स्थान चुनें',
+    'Set location': 'स्थान चुनें', 'All food': 'सभी भोजन', 'Cooked': 'पका हुआ',
+    'Raw / groceries': 'कच्चा / किराना', 'Best match': 'सर्वोत्तम मिलान',
+    'Nearest first': 'पहले निकटतम', 'Expiring soonest': 'पहले समाप्त होने वाला',
+    'Veg only': 'केवल शाकाहारी', 'Free only': 'केवल निःशुल्क', 'Within 2 km': '2 किमी के भीतर',
+    'Within 5 km': '5 किमी के भीतर', 'Within 10 km': '10 किमी के भीतर',
+    'Within 25 km': '25 किमी के भीतर', 'Within 50 km': '50 किमी के भीतर',
+    'New donor': 'नया दाता', 'Raw': 'कच्चा', 'Veg': 'शाकाहारी', 'Non-veg': 'मांसाहारी',
+    'Reserve free': 'निःशुल्क आरक्षित करें', 'Reserve': 'आरक्षित करें', 'Report issue': 'समस्या बताएँ',
+    'Add pickup': 'पिकअप जोड़ें', 'Clear': 'हटाएँ', 'Optimize route': 'मार्ग बेहतर करें',
+    'Plan multiple pickups': 'कई पिकअप की योजना बनाएँ',
+    'Select up to eight locations; the route returns to your saved NGO address.': 'आठ स्थान तक चुनें; मार्ग आपके सहेजे गए NGO पते पर लौटेगा।',
+    'Nothing here right now': 'अभी यहाँ कुछ नहीं है', 'No surplus food listed': 'अतिरिक्त भोजन सूचीबद्ध नहीं है',
+    'Cancel': 'रद्द करें', 'Close': 'बंद करें', 'Done': 'पूरा', 'Save changes': 'बदलाव सहेजें',
+    'Create profile': 'प्रोफ़ाइल बनाएँ', 'Log in': 'लॉग इन', 'Password': 'पासवर्ड',
+    'Name': 'नाम', 'Mobile number': 'मोबाइल नंबर', 'Area of Belagavi': 'बेलगावी का क्षेत्र',
+    'Address (optional)': 'पता (वैकल्पिक)', 'Food type': 'भोजन का प्रकार', 'Title': 'शीर्षक',
+    'Details': 'विवरण', 'Unit': 'इकाई', 'Storage': 'भंडारण', 'Vegetarian': 'शाकाहारी',
+    'Give it away for free': 'मुफ़्त में दें', 'Share surplus food': 'अतिरिक्त भोजन साझा करें',
+    'My reservations': 'मेरे आरक्षण', 'Incoming reservations': 'प्राप्त आरक्षण',
+    'Confirm reservation': 'आरक्षण की पुष्टि करें', 'Mark as picked up': 'पिकअप हुआ चिह्नित करें',
+    'Mark completed': 'पूरा हुआ चिह्नित करें', 'Reservation confirmed.': 'आरक्षण की पुष्टि हुई।',
+    'Account management': 'खाता प्रबंधन', 'Reset password': 'पासवर्ड रीसेट करें',
+    'Delete account': 'खाता हटाएँ', 'Mark reviewed': 'समीक्षित चिह्नित करें',
+    'Safety and trust reports': 'सुरक्षा और विश्वास रिपोर्ट', 'Daily report snapshots': 'दैनिक रिपोर्ट सारांश',
+    'Report range': 'रिपोर्ट अवधि', 'Daily · 30 days': 'दैनिक · 30 दिन',
+    'Weekly · 12 weeks': 'साप्ताहिक · 12 सप्ताह', 'Monthly · 12 months': 'मासिक · 12 महीने',
+    'Yearly · 5 years': 'वार्षिक · 5 वर्ष', 'Export analytics CSV': 'विश्लेषण CSV निर्यात करें',
+    'Download daily PDF': 'दैनिक PDF डाउनलोड करें', 'Download daily CSV': 'दैनिक CSV डाउनलोड करें',
+    'Total donors': 'कुल दाता', 'Total NGOs': 'कुल NGO', 'Total listings': 'कुल सूचियाँ',
+    'Completed reservations': 'पूरे हुए आरक्षण', 'Rescued food by type and unit': 'प्रकार और इकाई के अनुसार बचाया भोजन',
+    'Food': 'भोजन', 'No completed reservations recorded yet.': 'अभी तक कोई आरक्षण पूरा नहीं हुआ।',
+    'Join BhojanChain': 'BhojanChain से जुड़ें', 'Who are you?': 'आप कौन हैं?', 'Market vendor': 'बाज़ार विक्रेता',
+    'Wedding venue': 'विवाह स्थल', 'Restaurant / dhaba': 'रेस्तराँ / ढाबा', 'NGO / shelter': 'NGO / आश्रय',
+    'Person / family in need': 'ज़रूरतमंद व्यक्ति / परिवार', 'I have surplus food to give': 'मेरे पास देने के लिए अतिरिक्त भोजन है',
+    'I need food': 'मुझे भोजन चाहिए', 'Pickup address (shown to receivers)': 'पिकअप पता (प्राप्तकर्ताओं को दिखेगा)',
+    'Create a password (6+ characters)': 'पासवर्ड बनाएँ (कम से कम 6 अक्षर)', 'Choose your area…': 'अपना क्षेत्र चुनें…',
+    'Already have an account?': 'पहले से खाता है?', 'Use my current location': 'मेरी वर्तमान जगह का उपयोग करें',
+    'Search your area': 'अपना क्षेत्र खोजें', 'Where are you in Belagavi?': 'बेलगावी में आप कहाँ हैं?',
+    'Could not load the area list. Check your connection and reopen this.': 'क्षेत्र सूची लोड नहीं हुई। कनेक्शन जाँचें और फिर खोलें।',
+    'How much do you need?': 'आपको कितनी मात्रा चाहिए?', 'Show this pickup code to': 'यह पिकअप कोड इन्हें दिखाएँ',
+    'Pickup ratings': 'पिकअप रेटिंग', 'Report a review': 'समीक्षा की रिपोर्ट करें', 'Report a listing issue': 'सूची की समस्या बताएँ',
+    'What is the concern?': 'समस्या क्या है?', 'Details (optional)': 'विवरण (वैकल्पिक)',
+    'Send report': 'रिपोर्ट भेजें', 'Thank you for sharing feedback.': 'प्रतिक्रिया साझा करने के लिए धन्यवाद।',
+    'Food condition at handover': 'सौंपते समय भोजन की स्थिति', 'Listing accuracy': 'सूची की सटीकता',
+    'Pickup coordination': 'पिकअप समन्वय', 'Optimized food pickup route': 'अनुकूलित भोजन पिकअप मार्ग',
+    'Visiting order': 'यात्रा क्रम', 'Open turn-by-turn directions in Google Maps': 'Google Maps में बारी-बारी दिशा खोलें',
+    'Admin · Accounts & analytics': 'व्यवस्थापक · खाते और विश्लेषण', 'Daily report snapshots': 'दैनिक रिपोर्ट सारांश',
+    'New accounts': 'नए खाते', 'New listings': 'नई सूचियाँ', 'Reservations': 'आरक्षण',
+    'Picked up': 'पिकअप हुआ', 'Cancelled': 'रद्द', 'Registered account': 'पंजीकृत खाता',
+    'You are all caught up.': 'आपकी सभी सूचनाएँ देख ली गई हैं।', 'of guidance window left': 'मार्गदर्शन अवधि शेष',
+    'Past guidance window': 'मार्गदर्शन अवधि समाप्त', 'Notification': 'सूचना',
+    'Enable browser alerts': 'ब्राउज़र अलर्ट चालू करें',
+    'Reserving food needs a free profile': 'भोजन आरक्षित करने के लिए निःशुल्क प्रोफ़ाइल चाहिए',
+    'Have surplus to give?': 'क्या आपके पास अतिरिक्त भोजन है?',
+    'to see food near you, sorted by distance.': 'दूरी के अनुसार आस-पास का भोजन देखने के लिए।',
+    'with these filters.': 'इन फ़िल्टर के साथ।',
+    'tailor recommendations': 'सुझाव अपने अनुसार करें',
+    'Estimated full-listing load': 'पूरी सूची का अनुमानित भार',
+    'Enough listed for your requested amount': 'आपकी माँगी मात्रा के लिए पर्याप्त सूचीबद्ध है',
+    'Estimated load fits your stated capacity': 'अनुमानित भार बताई क्षमता में है',
+    'Estimated load exceeds your stated capacity': 'अनुमानित भार बताई क्षमता से अधिक है',
+    'What food is it?': 'यह कौन-सा भोजन है?', 'Title (optional)': 'शीर्षक (वैकल्पिक)',
+    'A clear photo helps nearby recipients identify the donation.': 'स्पष्ट तस्वीर से पास के प्राप्तकर्ता भोजन पहचान सकते हैं।',
+    'Quantity': 'मात्रा', 'Your price per unit (₹)': 'प्रति इकाई आपका मूल्य (₹)',
+    'Normal market price (₹, optional)': 'सामान्य बाज़ार मूल्य (₹, वैकल्पिक)',
+    'How is it stored?': 'इसे कैसे रखा गया है?',
+    'Room temp / kept hot': 'कमरे के तापमान पर / गर्म रखा',
+    'Refrigerated / cold room': 'रेफ़्रिजरेटर / ठंडा कमरा',
+    'Cooked / bought how many hours ago?': 'कितने घंटे पहले पकाया / खरीदा गया?',
+    'Packaging is intact': 'पैकेजिंग सही है',
+    'Handled and packed hygienically': 'स्वच्छ तरीके से संभाला और पैक किया',
+    'No visible spoilage or contamination': 'खराब होने या दूषित होने के दिखने वाले संकेत नहीं',
+    'Auto-set from the food type. Change if needed.': 'भोजन प्रकार के अनुसार अपने-आप चुना गया। ज़रूरत हो तो बदलें।',
+    'Publish to nearby NGOs & people': 'आस-पास के NGO और लोगों के लिए प्रकाशित करें',
+    'Nobody has reserved your food yet.': 'अभी तक किसी ने आपका भोजन आरक्षित नहीं किया।',
+    'Sign up or log in to see your reservations and listings.': 'अपने आरक्षण और सूचियाँ देखने के लिए साइन अप या लॉग इन करें।',
+    'Pickup code': 'पिकअप कोड', 'Mark picked up': 'पिकअप हुआ चिह्नित करें',
+    'Mark completed': 'पूरा हुआ चिह्नित करें', 'Optional comment': 'वैकल्पिक टिप्पणी',
+    'Submit rating': 'रेटिंग जमा करें', 'Rate this pickup': 'इस पिकअप को रेट करें',
+    'Ratings are not proof of food safety.': 'रेटिंग खाद्य सुरक्षा का प्रमाण नहीं है।',
+    'Reviewer identities are not shown.': 'समीक्षक की पहचान नहीं दिखाई जाती।',
+    'No pickup ratings yet.': 'अभी तक कोई पिकअप रेटिंग नहीं।',
+    'Call them directly to coordinate.': 'समन्वय के लिए उन्हें सीधे कॉल करें।',
+    'Everyone': 'सभी', 'Type': 'प्रकार', 'Sort': 'क्रम',
+    'Estimate what a Rapido or Uber ride costs to move food between two parts of Belagavi.': 'बेलगावी के दो इलाकों के बीच भोजन ले जाने के Rapido या Uber किराए का अनुमान देखें।',
+    'Handling-time guidance': 'भोजन संभालने की समय-सीमा',
+    'Notification permission was not granted.': 'सूचना की अनुमति नहीं दी गई।',
+    'Browser alerts enabled while the app is open.': 'ऐप खुला रहने पर ब्राउज़र अलर्ट चालू हैं।',
+    'Switch to light mode': 'लाइट मोड पर जाएँ', 'Switch to dark mode': 'डार्क मोड पर जाएँ',
+    'Where are you in Belagavi?': 'बेलगावी में आप कहाँ हैं?',
+    'Reserving food needs a free profile (NGO or person in need). Have surplus to give? Sign up as a market vendor, wedding venue or restaurant. ': 'भोजन आरक्षित करने के लिए निःशुल्क प्रोफ़ाइल (NGO या ज़रूरतमंद व्यक्ति) चाहिए। क्या आपके पास अतिरिक्त भोजन है? बाज़ार विक्रेता, विवाह स्थल या रेस्तराँ के रूप में साइन अप करें। ',
+    'Try a wider distance, or check back soon – listings appear as markets and wedding venues finish service.': 'दायरा बढ़ाएँ या बाद में फिर देखें—बाज़ार और विवाह स्थल की सेवा पूरी होने पर नई सूचियाँ आती हैं।',
+    'We show food, NGOs, markets and wedding venues near the area you pick.': 'आपके चुने हुए क्षेत्र के आस-पास भोजन, NGO, बाज़ार और विवाह स्थल दिखाए जाते हैं।',
+    'Area centres are approximate (about 1 km).': 'क्षेत्र के केंद्र अनुमानित हैं (लगभग 1 किमी)।',
+    'No Belagavi area matches that.': 'बेलगावी का कोई क्षेत्र इससे मेल नहीं खाता।',
+    'Locating…': 'स्थान खोजा जा रहा है…', 'Already have an account?': 'पहले से खाता है?',
+    'New here?': 'यहाँ नए हैं?', 'Create an account': 'खाता बनाएँ',
+    'Forgot your password?': 'पासवर्ड भूल गए?', 'Admin login': 'व्यवस्थापक लॉगिन',
+    'Reset your password': 'अपना पासवर्ड रीसेट करें', 'Change password': 'पासवर्ड बदलें',
+    'Current password': 'वर्तमान पासवर्ड', 'New password (8+ characters)': 'नया पासवर्ड (कम से कम 8 अक्षर)',
+    'Confirm new password': 'नए पासवर्ड की पुष्टि करें', 'Update password': 'पासवर्ड अपडेट करें',
+    'Edit profile location': 'प्रोफ़ाइल स्थान संपादित करें', 'Street, house/shop or landmark': 'सड़क, घर/दुकान या पहचान-स्थल',
+    'Save location': 'स्थान सहेजें', 'Edit address & location': 'पता और स्थान संपादित करें',
+    'Your account is saved on the server.': 'आपका खाता सर्वर पर सहेजा गया है।',
+    'Log out here and log in again any time, on any phone, with your mobile number and password.': 'किसी भी समय किसी भी फ़ोन पर अपने मोबाइल नंबर और पासवर्ड से लॉग आउट करके फिर लॉग इन करें।',
+    'Log out': 'लॉग आउट', 'Open admin accounts': 'व्यवस्थापक खाते खोलें',
+    'Edit food listing': 'भोजन सूची संपादित करें', 'Replace food image': 'भोजन की तस्वीर बदलें',
+    'Total quantity': 'कुल मात्रा', 'Price per unit': 'प्रति इकाई मूल्य',
+    'Safe-hours limit': 'सुरक्षित अवधि सीमा', 'Already reserved or picked-up quantity cannot be removed.': 'आरक्षित या पिकअप की गई मात्रा हटाई नहीं जा सकती।',
+    'Estimate only, from typical Karnataka city fares.': 'कर्नाटक के सामान्य शहर किरायों पर आधारित अनुमान मात्र।',
+    'This load is too big for one ride; split it or use a pickup van.': 'यह भार एक यात्रा के लिए अधिक है; इसे बाँटें या पिकअप वैन लें।',
+    'Pickup from': 'यहाँ से पिकअप', 'Deliver to': 'यहाँ पहुँचाएँ',
+    'Load (kg). 1 plate is about 0.4 kg': 'भार (किग्रा)। 1 थाली लगभग 0.4 किग्रा है',
+    'Room temp / hot': 'कमरे के तापमान पर / गर्म', 'Fridge / cold': 'फ्रिज / ठंडा',
+    'These are guidelines, not guarantees.': 'ये दिशानिर्देश हैं, गारंटी नहीं।',
+    'Log in as admin': 'व्यवस्थापक के रूप में लॉग इन करें',
+    'Share surplus food': 'अतिरिक्त भोजन साझा करें', 'Posting as': 'इनके रूप में प्रकाशित',
+    'Pickup is from your registered location.': 'पिकअप आपके पंजीकृत स्थान से होगा।',
+    'Give it away for free': 'मुफ़्त में दें', 'Your own safe-hours limit (optional)': 'आपकी सुरक्षित अवधि सीमा (वैकल्पिक)',
+    'Only participants in this completed pickup can rate it. Ratings are not proof of food safety.': 'पूरी हुई पिकअप के सहभागी ही रेट कर सकते हैं। रेटिंग खाद्य सुरक्षा का प्रमाण नहीं है।',
+    'Keep feedback respectful and specific.': 'प्रतिक्रिया सम्मानजनक और स्पष्ट रखें।',
+    'Reservations on my food': 'मेरे भोजन के आरक्षण', 'My listings': 'मेरी सूचियाँ',
+    'You have not shared anything yet. Use the Share food tab.': 'आपने अभी कुछ साझा नहीं किया। भोजन साझा करें टैब का उपयोग करें।',
+    'You have not reserved any food yet. Find some in the Find food tab.': 'आपने अभी भोजन आरक्षित नहीं किया। भोजन खोजें टैब में देखें।',
+    'Take down': 'हटाएँ', 'Delete': 'हटाएँ', 'Edit': 'संपादित करें',
+    'Set your location to see NGOs, markets, wedding venues and restaurants around you.': 'आस-पास के NGO, बाज़ार, विवाह स्थल और रेस्तराँ देखने के लिए अपना स्थान चुनें।',
+    'Could not load the Belagavi area list. Check your connection and reopen this tab.': 'बेलगावी क्षेत्र सूची लोड नहीं हुई। कनेक्शन जाँचें और यह टैब फिर खोलें।',
+    'BhojanChain counts from when the food was cooked (or bought) and applies conservative time limits.': 'BhojanChain भोजन पकाने (या खरीदने) के समय से गिनकर सावधानीपूर्ण समय-सीमा लागू करता है।',
+    'Listings show a live guidance-window countdown; this cannot confirm that food is safe.': 'सूचियाँ मार्गदर्शन अवधि की लाइव उलटी गिनती दिखाती हैं; इससे भोजन सुरक्षित सिद्ध नहीं होता।',
+    'Donors can shorten the limit but never extend it, and listings are hidden when the window expires.': 'दाता अवधि घटा सकते हैं, बढ़ा नहीं सकते; अवधि समाप्त होने पर सूचियाँ छिप जाती हैं।',
+    'Time, storage, temperature and transport all matter.': 'समय, भंडारण, तापमान और परिवहन सभी महत्त्वपूर्ण हैं।',
+    'Do not rely on a photo, checklist, smell or taste to prove food is safe; follow local food-safety guidance, and discard food when its handling history is uncertain.': 'तस्वीर, जाँच सूची, गंध या स्वाद को सुरक्षा का प्रमाण न मानें; स्थानीय खाद्य-सुरक्षा मार्गदर्शन अपनाएँ और संभालने का इतिहास संदिग्ध हो तो भोजन फेंक दें।',
+    'No records in this range.': 'इस अवधि में कोई रिकॉर्ड नहीं।',
+    'Total donors': 'कुल दाता', 'Total NGOs': 'कुल NGO', 'Total listings': 'कुल सूचियाँ',
+    'Completed reservations': 'पूरे हुए आरक्षण', 'Quantity rescued, by unit': 'इकाई के अनुसार बचाई मात्रा',
+    'Completed reservations trend': 'पूरे आरक्षण का रुझान',
+    'Food distribution by completed reservations': 'पूरे आरक्षण के अनुसार भोजन वितरण',
+    'Rescued food by type and unit': 'प्रकार और इकाई के अनुसार बचाया भोजन',
+    'No completed reservations recorded yet.': 'अभी तक कोई आरक्षण पूरा नहीं हुआ।',
+    'No daily snapshots yet.': 'अभी दैनिक रिपोर्ट सारांश नहीं हैं।',
+    'Safety and trust reports': 'सुरक्षा और विश्वास रिपोर्ट',
+    'No reports.': 'कोई रिपोर्ट नहीं।', 'No accounts.': 'कोई खाता नहीं।',
+    'Period: daily · report dates use India time.': 'अवधि: दैनिक · रिपोर्ट की तारीखें भारत के समय में हैं।',
+    'Mark reviewed': 'समीक्षित चिह्नित करें', 'Reported by': 'रिपोर्टकर्ता',
+    'Account management': 'खाता प्रबंधन', 'Close': 'बंद करें',
+    'FREE': 'निःशुल्क', 'Free': 'निःशुल्क', 'Reserved': 'आरक्षित',
+    'Confirmed': 'पुष्टि हुई', 'Picked up': 'पिकअप हुआ', 'Completed': 'पूरा हुआ',
+    'Cancelled': 'रद्द', 'Rated': 'रेट किया', 'Expired': 'समाप्त',
+    ' listings near ': ' सूचियाँ आस-पास ', ' listings': ' सूचियाँ',
+    'left in guidance window': 'मार्गदर्शन अवधि शेष', 'guidance window passed': 'मार्गदर्शन अवधि समाप्त',
+    'Handling guidance expires': 'भोजन-देखभाल मार्गदर्शन समाप्त',
+    'kept cold': 'ठंडा रखा', 'room temp / hot-held': 'कमरे के तापमान पर / गर्म रखा',
+    'Donor-reported temperature:': 'दाता द्वारा बताया तापमान:',
+    '(not independently verified).': '(स्वतंत्र रूप से सत्यापित नहीं)।',
+    'Pickup ride estimate': 'पिकअप यात्रा का अनुमान',
+    'too much load': 'भार अधिक', 'cheapest that fits': 'क्षमता में सबसे सस्ता',
+    'Saved profile no longer exists. Please log in again.': 'सहेजी गई प्रोफ़ाइल मौजूद नहीं है। कृपया फिर से लॉग इन करें।',
+  },
+  mr: {
+    'Surplus food in Belagavi → people who need it': 'बेळगावमधील अतिरिक्त अन्न → गरजू लोकांपर्यंत',
+    'Sign up': 'नोंदणी करा', 'Log in / Sign up': 'लॉग इन / नोंदणी', 'Your profile': 'तुमचे प्रोफाइल',
+    'Choose language': 'भाषा निवडा', 'Find food': 'अन्न शोधा', 'Share food': 'अन्न वाटा',
+    'My activity': 'माझी हालचाल', 'Nearby network': 'जवळचे जाळे', 'Ride cost': 'प्रवास खर्च',
+    'Shelf-life guide': 'वापर-अवधी मार्गदर्शक', 'Our impact': 'आपला प्रभाव',
+    'Rescue food. Nourish communities.': 'अन्न वाचवा. समुदायांचे पोषण करा.',
+    'Loading…': 'लोड होत आहे…', 'Set your location': 'तुमचे ठिकाण निवडा',
+    'Set location': 'ठिकाण निवडा', 'All food': 'सर्व अन्न', 'Cooked': 'शिजवलेले',
+    'Raw / groceries': 'कच्चे / किराणा', 'Best match': 'सर्वोत्तम जुळणी',
+    'Nearest first': 'जवळचे आधी', 'Expiring soonest': 'लवकर संपणारे आधी',
+    'Veg only': 'फक्त शाकाहारी', 'Free only': 'फक्त मोफत', 'Within 2 km': '2 किमीच्या आत',
+    'Within 5 km': '5 किमीच्या आत', 'Within 10 km': '10 किमीच्या आत',
+    'Within 25 km': '25 किमीच्या आत', 'Within 50 km': '50 किमीच्या आत',
+    'New donor': 'नवीन दाता', 'Raw': 'कच्चे', 'Veg': 'शाकाहारी', 'Non-veg': 'मांसाहारी',
+    'Reserve free': 'मोफत आरक्षित करा', 'Reserve': 'आरक्षित करा', 'Report issue': 'समस्या नोंदवा',
+    'Add pickup': 'पिकअप जोडा', 'Clear': 'पुसून टाका', 'Optimize route': 'मार्ग सुधारित करा',
+    'Plan multiple pickups': 'अनेक पिकअपचे नियोजन करा',
+    'Select up to eight locations; the route returns to your saved NGO address.': 'आठ ठिकाणांपर्यंत निवडा; मार्ग तुमच्या जतन केलेल्या NGO पत्त्यावर परतेल.',
+    'Nothing here right now': 'सध्या येथे काहीही नाही', 'No surplus food listed': 'अतिरिक्त अन्नाची यादी नाही',
+    'Cancel': 'रद्द करा', 'Close': 'बंद करा', 'Done': 'झाले', 'Save changes': 'बदल जतन करा',
+    'Create profile': 'प्रोफाइल तयार करा', 'Log in': 'लॉग इन', 'Password': 'पासवर्ड',
+    'Name': 'नाव', 'Mobile number': 'मोबाइल क्रमांक', 'Area of Belagavi': 'बेळगाव परिसर',
+    'Address (optional)': 'पत्ता (ऐच्छिक)', 'Food type': 'अन्नाचा प्रकार', 'Title': 'शीर्षक',
+    'Details': 'तपशील', 'Unit': 'एकक', 'Storage': 'साठवण', 'Vegetarian': 'शाकाहारी',
+    'Give it away for free': 'मोफत द्या', 'Share surplus food': 'अतिरिक्त अन्न वाटा',
+    'My reservations': 'माझी आरक्षणे', 'Incoming reservations': 'आलेली आरक्षणे',
+    'Confirm reservation': 'आरक्षण निश्चित करा', 'Mark as picked up': 'पिकअप झाले असे नोंदवा',
+    'Mark completed': 'पूर्ण झाले असे नोंदवा', 'Reservation confirmed.': 'आरक्षण निश्चित झाले.',
+    'Account management': 'खाते व्यवस्थापन', 'Reset password': 'पासवर्ड रीसेट करा',
+    'Delete account': 'खाते हटवा', 'Mark reviewed': 'पुनरावलोकन झाले असे नोंदवा',
+    'Safety and trust reports': 'सुरक्षा आणि विश्वास अहवाल', 'Daily report snapshots': 'दैनिक अहवाल प्रती',
+    'Report range': 'अहवाल कालावधी', 'Daily · 30 days': 'दैनिक · 30 दिवस',
+    'Weekly · 12 weeks': 'साप्ताहिक · 12 आठवडे', 'Monthly · 12 months': 'मासिक · 12 महिने',
+    'Yearly · 5 years': 'वार्षिक · 5 वर्षे', 'Export analytics CSV': 'विश्लेषण CSV निर्यात करा',
+    'Download daily PDF': 'दैनिक PDF डाउनलोड करा', 'Download daily CSV': 'दैनिक CSV डाउनलोड करा',
+    'Total donors': 'एकूण दाते', 'Total NGOs': 'एकूण NGO', 'Total listings': 'एकूण याद्या',
+    'Completed reservations': 'पूर्ण झालेली आरक्षणे', 'Rescued food by type and unit': 'प्रकार व एककानुसार वाचवलेले अन्न',
+    'Food': 'अन्न', 'No completed reservations recorded yet.': 'अद्याप कोणतेही आरक्षण पूर्ण झालेले नाही.',
+    'Join BhojanChain': 'BhojanChain मध्ये सहभागी व्हा', 'Who are you?': 'तुम्ही कोण आहात?', 'Market vendor': 'बाजार विक्रेता',
+    'Wedding venue': 'लग्न समारंभाचे ठिकाण', 'Restaurant / dhaba': 'रेस्टॉरंट / ढाबा', 'NGO / shelter': 'NGO / निवारा',
+    'Person / family in need': 'गरजू व्यक्ती / कुटुंब', 'I have surplus food to give': 'देण्यासाठी माझ्याकडे अतिरिक्त अन्न आहे',
+    'I need food': 'मला अन्न हवे आहे', 'Pickup address (shown to receivers)': 'पिकअप पत्ता (स्वीकारकर्त्यांना दिसेल)',
+    'Create a password (6+ characters)': 'पासवर्ड तयार करा (किमान 6 अक्षरे)', 'Choose your area…': 'तुमचा परिसर निवडा…',
+    'Already have an account?': 'आधीच खाते आहे?', 'Use my current location': 'माझे सध्याचे ठिकाण वापरा',
+    'Search your area': 'तुमचा परिसर शोधा', 'Where are you in Belagavi?': 'बेळगावमध्ये तुम्ही कुठे आहात?',
+    'Could not load the area list. Check your connection and reopen this.': 'परिसर यादी लोड झाली नाही. कनेक्शन तपासून पुन्हा उघडा.',
+    'How much do you need?': 'तुम्हाला किती मात्रा हवी?', 'Show this pickup code to': 'हा पिकअप कोड यांना दाखवा',
+    'Pickup ratings': 'पिकअप रेटिंग', 'Report a review': 'अभिप्राय नोंदवा', 'Report a listing issue': 'यादीतील समस्या नोंदवा',
+    'What is the concern?': 'समस्या काय आहे?', 'Details (optional)': 'तपशील (ऐच्छिक)',
+    'Send report': 'अहवाल पाठवा', 'Thank you for sharing feedback.': 'अभिप्राय दिल्याबद्दल धन्यवाद.',
+    'Food condition at handover': 'हस्तांतरणावेळची अन्नाची स्थिती', 'Listing accuracy': 'यादीची अचूकता',
+    'Pickup coordination': 'पिकअप समन्वय', 'Optimized food pickup route': 'अनुकूलित अन्न पिकअप मार्ग',
+    'Visiting order': 'भेटीचा क्रम', 'Open turn-by-turn directions in Google Maps': 'Google Maps मध्ये वळणावळणाचे मार्ग उघडा',
+    'Admin · Accounts & analytics': 'प्रशासक · खाती आणि विश्लेषण', 'Daily report snapshots': 'दैनिक अहवाल प्रती',
+    'New accounts': 'नवीन खाती', 'New listings': 'नवीन याद्या', 'Reservations': 'आरक्षणे',
+    'Picked up': 'पिकअप झाले', 'Cancelled': 'रद्द केले', 'Registered account': 'नोंदणीकृत खाते',
+    'You are all caught up.': 'तुमच्या सर्व सूचना पाहून झाल्या आहेत.', 'of guidance window left': 'मार्गदर्शन कालावधी बाकी',
+    'Past guidance window': 'मार्गदर्शन कालावधी संपला', 'Notification': 'सूचना',
+    'Enable browser alerts': 'ब्राउझर सूचना सुरू करा',
+    'Reserving food needs a free profile': 'अन्न आरक्षित करण्यासाठी मोफत प्रोफाइल आवश्यक आहे',
+    'Have surplus to give?': 'देण्यासाठी अतिरिक्त अन्न आहे का?',
+    'to see food near you, sorted by distance.': 'अंतरानुसार जवळचे अन्न पाहण्यासाठी.',
+    'with these filters.': 'या फिल्टरसह.',
+    'tailor recommendations': 'शिफारसी तुमच्यानुसार करा',
+    'Estimated full-listing load': 'पूर्ण यादीचे अंदाजे वजन',
+    'Enough listed for your requested amount': 'तुम्हाला हवी असलेली मात्रा पुरेशी उपलब्ध आहे',
+    'Estimated load fits your stated capacity': 'अंदाजे वजन नमूद क्षमतेत बसते',
+    'Estimated load exceeds your stated capacity': 'अंदाजे वजन नमूद क्षमतेपेक्षा जास्त आहे',
+    'What food is it?': 'हे कोणते अन्न आहे?', 'Title (optional)': 'शीर्षक (ऐच्छिक)',
+    'A clear photo helps nearby recipients identify the donation.': 'स्पष्ट फोटोमुळे जवळचे स्वीकारकर्ते अन्न ओळखू शकतात.',
+    'Quantity': 'प्रमाण', 'Your price per unit (₹)': 'प्रति एकक तुमची किंमत (₹)',
+    'Normal market price (₹, optional)': 'सामान्य बाजारभाव (₹, ऐच्छिक)',
+    'How is it stored?': 'हे कसे साठवले आहे?',
+    'Room temp / kept hot': 'खोलीच्या तापमानात / गरम ठेवले',
+    'Refrigerated / cold room': 'रेफ्रिजरेटर / थंड खोली',
+    'Cooked / bought how many hours ago?': 'किती तासांपूर्वी शिजवले / विकत घेतले?',
+    'Packaging is intact': 'पॅकिंग अखंड आहे',
+    'Handled and packed hygienically': 'स्वच्छतेने हाताळून पॅक केले',
+    'No visible spoilage or contamination': 'दिसणारी नासाडी किंवा दूषितपणा नाही',
+    'Auto-set from the food type. Change if needed.': 'अन्नाच्या प्रकारानुसार आपोआप ठरवले. गरज असल्यास बदला.',
+    'Publish to nearby NGOs & people': 'जवळच्या NGO आणि लोकांसाठी प्रकाशित करा',
+    'Nobody has reserved your food yet.': 'अद्याप कोणीही तुमचे अन्न आरक्षित केलेले नाही.',
+    'Sign up or log in to see your reservations and listings.': 'तुमची आरक्षणे आणि याद्या पाहण्यासाठी नोंदणी किंवा लॉग इन करा.',
+    'Pickup code': 'पिकअप कोड', 'Mark picked up': 'पिकअप झाले असे नोंदवा',
+    'Mark completed': 'पूर्ण झाले असे नोंदवा', 'Optional comment': 'ऐच्छिक अभिप्राय',
+    'Submit rating': 'रेटिंग पाठवा', 'Rate this pickup': 'या पिकअपला रेटिंग द्या',
+    'Ratings are not proof of food safety.': 'रेटिंग हे अन्न-सुरक्षिततेचा पुरावा नाही.',
+    'Reviewer identities are not shown.': 'अभिप्राय देणाऱ्यांची ओळख दाखवली जात नाही.',
+    'No pickup ratings yet.': 'अद्याप पिकअप रेटिंग नाही.',
+    'Call them directly to coordinate.': 'समन्वयासाठी त्यांना थेट फोन करा.',
+    'Everyone': 'सर्वजण', 'Type': 'प्रकार', 'Sort': 'क्रम',
+    'Estimate what a Rapido or Uber ride costs to move food between two parts of Belagavi.': 'बेळगावमधील दोन भागांत अन्न नेण्यासाठी Rapido किंवा Uber प्रवासखर्चाचा अंदाज पहा.',
+    'Handling-time guidance': 'अन्न हाताळणी वेळ मार्गदर्शन',
+    'Notification permission was not granted.': 'सूचना परवानगी दिलेली नाही.',
+    'Browser alerts enabled while the app is open.': 'अॅप उघडे असताना ब्राउझर सूचना सुरू आहेत.',
+    'Switch to light mode': 'लाइट मोड निवडा', 'Switch to dark mode': 'डार्क मोड निवडा',
+    'Where are you in Belagavi?': 'बेळगावमध्ये तुम्ही कुठे आहात?',
+    'Reserving food needs a free profile (NGO or person in need). Have surplus to give? Sign up as a market vendor, wedding venue or restaurant. ': 'अन्न आरक्षित करण्यासाठी मोफत प्रोफाइल (NGO किंवा गरजू व्यक्ती) आवश्यक आहे. देण्यासाठी अतिरिक्त अन्न आहे का? बाजार विक्रेता, लग्नस्थळ किंवा रेस्टॉरंट म्हणून नोंदणी करा. ',
+    'Try a wider distance, or check back soon – listings appear as markets and wedding venues finish service.': 'अंतर वाढवा किंवा नंतर पुन्हा पहा—बाजार आणि लग्नस्थळांची सेवा संपल्यावर नवीन याद्या दिसतात.',
+    'We show food, NGOs, markets and wedding venues near the area you pick.': 'तुम्ही निवडलेल्या परिसरातील जवळचे अन्न, NGO, बाजार आणि लग्नस्थळे दाखवतो.',
+    'Area centres are approximate (about 1 km).': 'परिसराची केंद्रे अंदाजे आहेत (सुमारे 1 किमी).',
+    'No Belagavi area matches that.': 'बेळगावमधील कोणताही परिसर जुळत नाही.',
+    'Locating…': 'ठिकाण शोधत आहे…', 'Already have an account?': 'आधीच खाते आहे?',
+    'New here?': 'इथे नवीन आहात?', 'Create an account': 'खाते तयार करा',
+    'Forgot your password?': 'पासवर्ड विसरलात?', 'Admin login': 'प्रशासक लॉग इन',
+    'Reset your password': 'तुमचा पासवर्ड रीसेट करा', 'Change password': 'पासवर्ड बदला',
+    'Current password': 'सध्याचा पासवर्ड', 'New password (8+ characters)': 'नवीन पासवर्ड (किमान 8 अक्षरे)',
+    'Confirm new password': 'नवीन पासवर्डची पुष्टी करा', 'Update password': 'पासवर्ड अद्ययावत करा',
+    'Edit profile location': 'प्रोफाइलचे ठिकाण संपादित करा', 'Street, house/shop or landmark': 'रस्ता, घर/दुकान किंवा खूण',
+    'Save location': 'ठिकाण जतन करा', 'Edit address & location': 'पत्ता आणि ठिकाण संपादित करा',
+    'Your account is saved on the server.': 'तुमचे खाते सर्व्हरवर जतन केले आहे.',
+    'Log out here and log in again any time, on any phone, with your mobile number and password.': 'कोणत्याही वेळी, कोणत्याही फोनवर तुमचा मोबाइल क्रमांक आणि पासवर्ड वापरून लॉग आउट करा आणि पुन्हा लॉग इन करा.',
+    'Log out': 'लॉग आउट', 'Open admin accounts': 'प्रशासक खाती उघडा',
+    'Edit food listing': 'अन्नाची यादी संपादित करा', 'Replace food image': 'अन्नाचा फोटो बदला',
+    'Total quantity': 'एकूण प्रमाण', 'Price per unit': 'प्रति एकक किंमत',
+    'Safe-hours limit': 'सुरक्षित तासमर्यादा', 'Already reserved or picked-up quantity cannot be removed.': 'आरक्षित किंवा पिकअप केलेले प्रमाण काढता येत नाही.',
+    'Estimate only, from typical Karnataka city fares.': 'कर्नाटकातील सामान्य शहर भाड्यांवर आधारित अंदाज.',
+    'This load is too big for one ride; split it or use a pickup van.': 'हा भार एका प्रवासासाठी मोठा आहे; विभागा किंवा पिकअप व्हॅन वापरा.',
+    'Pickup from': 'येथून पिकअप', 'Deliver to': 'येथे पोहोचवा',
+    'Load (kg). 1 plate is about 0.4 kg': 'वजन (किलो). 1 ताट सुमारे 0.4 किलो',
+    'Room temp / hot': 'खोलीचे तापमान / गरम', 'Fridge / cold': 'फ्रिज / थंड',
+    'These are guidelines, not guarantees.': 'ही मार्गदर्शक माहिती आहे, हमी नाही.',
+    'Log in as admin': 'प्रशासक म्हणून लॉग इन करा',
+    'Share surplus food': 'अतिरिक्त अन्न वाटा', 'Posting as': 'यांच्या नावाने प्रकाशित',
+    'Pickup is from your registered location.': 'पिकअप तुमच्या नोंदणीकृत ठिकाणाहून होईल.',
+    'Give it away for free': 'मोफत द्या', 'Your own safe-hours limit (optional)': 'तुमची सुरक्षित तासमर्यादा (ऐच्छिक)',
+    'Only participants in this completed pickup can rate it. Ratings are not proof of food safety.': 'पूर्ण झालेल्या पिकअपमधील सहभागीच रेटिंग देऊ शकतात. रेटिंग अन्न-सुरक्षिततेचा पुरावा नाही.',
+    'Keep feedback respectful and specific.': 'अभिप्राय आदरपूर्वक आणि स्पष्ट ठेवा.',
+    'Reservations on my food': 'माझ्या अन्नाची आरक्षणे', 'My listings': 'माझ्या याद्या',
+    'You have not shared anything yet. Use the Share food tab.': 'तुम्ही अजून काहीही वाटलेले नाही. अन्न वाटा टॅब वापरा.',
+    'You have not reserved any food yet. Find some in the Find food tab.': 'तुम्ही अजून अन्न आरक्षित केलेले नाही. अन्न शोधा टॅबमध्ये पहा.',
+    'Take down': 'काढून टाका', 'Delete': 'हटवा', 'Edit': 'संपादित करा',
+    'Set your location to see NGOs, markets, wedding venues and restaurants around you.': 'तुमच्या जवळचे NGO, बाजार, लग्नस्थळे आणि रेस्टॉरंट पाहण्यासाठी ठिकाण निवडा.',
+    'Could not load the Belagavi area list. Check your connection and reopen this tab.': 'बेळगाव परिसर यादी लोड झाली नाही. कनेक्शन तपासून हा टॅब पुन्हा उघडा.',
+    'BhojanChain counts from when the food was cooked (or bought) and applies conservative time limits.': 'अन्न शिजवले (किंवा विकत घेतले) त्या वेळेपासून मोजून BhojanChain सावध वेळमर्यादा लागू करते.',
+    'Listings show a live guidance-window countdown; this cannot confirm that food is safe.': 'याद्यांमध्ये मार्गदर्शन कालावधीची थेट उलटी गणना दिसते; यामुळे अन्न सुरक्षित ठरत नाही.',
+    'Donors can shorten the limit but never extend it, and listings are hidden when the window expires.': 'दाते वेळमर्यादा कमी करू शकतात, वाढवू शकत नाहीत; मुदत संपल्यावर याद्या लपतात.',
+    'Time, storage, temperature and transport all matter.': 'वेळ, साठवण, तापमान आणि वाहतूक महत्त्वाची आहे.',
+    'Do not rely on a photo, checklist, smell or taste to prove food is safe; follow local food-safety guidance, and discard food when its handling history is uncertain.': 'फोटो, तपासणी यादी, वास किंवा चव यावरून अन्न सुरक्षित ठरवू नका; स्थानिक अन्न-सुरक्षा मार्गदर्शन पाळा आणि हाताळणीचा इतिहास अनिश्चित असल्यास अन्न टाकून द्या.',
+    'No records in this range.': 'या कालावधीत नोंदी नाहीत.',
+    'Total donors': 'एकूण दाते', 'Total NGOs': 'एकूण NGO', 'Total listings': 'एकूण याद्या',
+    'Completed reservations': 'पूर्ण झालेली आरक्षणे', 'Quantity rescued, by unit': 'एककानुसार वाचवलेले प्रमाण',
+    'Completed reservations trend': 'पूर्ण आरक्षणांचा कल',
+    'Food distribution by completed reservations': 'पूर्ण आरक्षणांनुसार अन्नवाटप',
+    'Rescued food by type and unit': 'प्रकार आणि एककानुसार वाचवलेले अन्न',
+    'No completed reservations recorded yet.': 'अद्याप कोणतेही आरक्षण पूर्ण झालेले नाही.',
+    'No daily snapshots yet.': 'अद्याप दैनिक अहवाल प्रती नाहीत.',
+    'Safety and trust reports': 'सुरक्षा आणि विश्वास अहवाल',
+    'No reports.': 'अहवाल नाहीत.', 'No accounts.': 'खाती नाहीत.',
+    'Period: daily · report dates use India time.': 'कालावधी: दैनिक · अहवालाच्या तारखा भारतीय वेळेनुसार.',
+    'Mark reviewed': 'पुनरावलोकन झाले असे नोंदवा', 'Reported by': 'अहवालकर्ता',
+    'Account management': 'खाते व्यवस्थापन', 'Close': 'बंद करा',
+    'FREE': 'मोफत', 'Free': 'मोफत', 'Reserved': 'आरक्षित',
+    'Confirmed': 'निश्चित', 'Picked up': 'पिकअप झाले', 'Completed': 'पूर्ण झाले',
+    'Cancelled': 'रद्द झाले', 'Rated': 'रेटिंग दिले', 'Expired': 'मुदत संपली',
+    ' listings near ': ' याद्या जवळ ', ' listings': ' याद्या',
+    'left in guidance window': 'मार्गदर्शन कालावधी बाकी', 'guidance window passed': 'मार्गदर्शन कालावधी संपला',
+    'Handling guidance expires': 'हाताळणी मार्गदर्शनाची मुदत',
+    'kept cold': 'थंड ठेवले', 'room temp / hot-held': 'खोलीचे तापमान / गरम ठेवले',
+    'Donor-reported temperature:': 'दात्याने नोंदवलेले तापमान:',
+    '(not independently verified).': '(स्वतंत्रपणे पडताळलेले नाही).',
+    'Pickup ride estimate': 'पिकअप प्रवासाचा अंदाज',
+    'too much load': 'भार जास्त', 'cheapest that fits': 'क्षमतेत बसणारा स्वस्त पर्याय',
+    'Saved profile no longer exists. Please log in again.': 'जतन केलेले प्रोफाइल उपलब्ध नाही. कृपया पुन्हा लॉग इन करा.',
+  },
+};
+
+const originalText = new WeakMap();
+const localizedText = new WeakMap();
+const originalAttributes = new WeakMap();
+const localizedAttributes = new WeakMap();
+function localizeRoot(root) {
+  if (!root) return;
+  const phraseMap = UI_PHRASES[S.language] || {};
+  const replacements = Object.entries(phraseMap).sort((a, b) => b[0].length - a[0].length);
+  const translate = value => {
+    if (phraseMap[value]) return phraseMap[value];
+    return replacements.reduce((text, [source, target]) => text.replaceAll(source, target), value);
+  };
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    if (node.parentElement?.closest('[data-no-i18n],script,style')) continue;
+    if (node.nodeValue !== localizedText.get(node)) originalText.set(node, node.nodeValue);
+    const translated = S.language === 'en' ? originalText.get(node) : translate(originalText.get(node) ?? node.nodeValue);
+    if (node.nodeValue !== translated) node.nodeValue = translated;
+    localizedText.set(node, translated);
+  }
+  const attributeElements = [
+    ...(root.nodeType === Node.ELEMENT_NODE && root.matches('[placeholder],[title],[aria-label]') ? [root] : []),
+    ...$$('[placeholder],[title],[aria-label]', root),
+  ];
+  attributeElements.forEach(element => {
+    let originals = originalAttributes.get(element);
+    if (!originals) {
+      originals = {};
+      originalAttributes.set(element, originals);
+    }
+    let previous = localizedAttributes.get(element);
+    if (!previous) {
+      previous = {};
+      localizedAttributes.set(element, previous);
+    }
+    for (const attr of ['placeholder', 'title', 'aria-label']) {
+      if (!element.hasAttribute(attr)) continue;
+      const current = element.getAttribute(attr);
+      if (current !== previous[attr]) originals[attr] = current;
+      const translated = S.language === 'en' ? originals[attr] : translate(originals[attr] ?? current);
+      element.setAttribute(attr, translated);
+      previous[attr] = translated;
+    }
+  });
+}
+const localizationObserver = new MutationObserver(records => {
+  const roots = new Set();
+  for (const record of records) {
+    if (record.type === 'characterData' && record.target.parentElement) {
+      roots.add(record.target.parentElement);
+    }
+    for (const node of record.addedNodes) {
+      if (node.nodeType === Node.ELEMENT_NODE) roots.add(node);
+      else if (node.parentElement) roots.add(node.parentElement);
+    }
+  }
+  roots.forEach(localizeRoot);
+});
+localizationObserver.observe(document.body, { childList: true, characterData: true, subtree: true });
 function notificationText(item) {
   if (S.language === 'en') return { title: item.title, body: item.body };
   const keys = {
@@ -139,13 +790,22 @@ async function api(path, opts = {}) {
   let r;
   try { r = await fetch(API + path, { ...opts, headers }); }
   catch { throw new Error('Cannot reach the server. Check your connection.'); }
-  if (r.status === 401 && S.me && !path.startsWith('/login')) { // saved session no longer valid
-    S.me = null; store.del('bc_me'); updateHeader(); toast('Please log in again', true);
-  }
   if (!r.ok) {
     let m = `Request failed (${r.status})`;
     try { const j = await r.json(); if (j.detail) m = typeof j.detail === 'string' ? j.detail : JSON.stringify(j.detail); } catch { /* keep default */ }
-    throw new Error(m);
+    const orgPath = S.me && path.startsWith(`/orgs/${encodeURIComponent(S.me.id)}/`);
+    const missingSavedProfile = Boolean(orgPath && r.status === 404 && m === 'Profile not found');
+    if (S.me && !path.startsWith('/login') && (r.status === 401 || missingSavedProfile)) {
+      S.me = null;
+      store.del('bc_me');
+      S.notificationsInitialized = false;
+      S.notificationItems = [];
+      S.notificationCount = 0;
+      updateHeader();
+      toast(missingSavedProfile ? 'Saved profile no longer exists. Please log in again.' : 'Please log in again', true);
+      if (missingSavedProfile) setTimeout(() => render(), 0);
+    }
+    throw new Error(missingSavedProfile ? 'Saved profile no longer exists. Please log in again.' : m);
   }
   return r.json();
 }
@@ -168,6 +828,29 @@ function downloadDailyReportCsv(report) {
   const link = document.createElement('a');
   link.href = url;
   link.download = `bhojanchain-daily-report-${report.report_date}.csv`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+async function downloadDailyReportPdf(reportDate) {
+  let response;
+  try {
+    response = await fetch(`${API}/admin/reports/${encodeURIComponent(reportDate)}/pdf`, {
+      headers: { 'X-Admin-Token': S.admin || '' },
+    });
+  } catch {
+    throw new Error('Could not download the daily report. Check your connection and try again.');
+  }
+  if (!response.ok) {
+    let message = `Daily report download failed (${response.status}).`;
+    try { message = (await response.json()).detail || message; } catch { /* retain explicit status */ }
+    throw new Error(message);
+  }
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `bhojanchain-daily-report-${reportDate}.pdf`;
   document.body.append(link);
   link.click();
   link.remove();
@@ -329,6 +1012,7 @@ const isDonor = () => S.me && KIND[S.me.kind]?.donor;
 const dlg = $('#dlg');
 function openDlg(html) {
   $('#dlgBody').innerHTML = html;
+  localizeRoot($('#dlgBody'));
   if (!dlg.open) {
     dlg.prepend($('#toast'));
     dlg.showModal();
@@ -351,22 +1035,23 @@ dlg.addEventListener('click', e => { if (e.target === dlg) closeDlg(); });
 function updateHeader() {
   $('#locLabel').textContent = S.loc ? S.loc.label : t('location');
   $('#meLabel').textContent = S.me ? `${KIND[S.me.kind].icon} ${S.me.name}` : 'Log in / Sign up';
-  $('#languageBtn').textContent = S.language === 'en' ? 'ಕನ್ನಡ' : 'English';
-  $('#languageBtn').setAttribute('aria-label', t('language'));
+  $('#languageSelect').value = S.language;
+  $('#languageSelect').setAttribute('aria-label', t('language'));
   $('#notificationsBtn').title = t('notifications');
   $('#notificationsBtn').setAttribute('aria-label', t('notifications'));
   const count = $('#notificationCount');
   count.textContent = String(S.notificationCount);
   count.hidden = !S.notificationCount;
-  document.documentElement.lang = S.language === 'kn' ? 'kn' : 'en';
+  document.documentElement.lang = S.language;
   const tabs = {
     find: t('find'), share: t('share'), activity: t('activity'),
     network: t('network'), ride: t('ride'), guide: t('guide'), impact: t('impact'),
   };
   $$('#tabs [data-tab]').forEach(button => { button.textContent = tabs[button.dataset.tab]; });
+  localizeRoot(document.body);
 }
-$('#languageBtn').onclick = () => {
-  S.language = S.language === 'en' ? 'kn' : 'en';
+$('#languageSelect').onchange = () => {
+  S.language = $('#languageSelect').value;
   store.set('bc_language', S.language);
   updateHeader();
   render();
@@ -460,6 +1145,7 @@ function applyTheme(theme) {
   $('#themeBtn').innerHTML = `<span aria-hidden="true">${dark ? '☀️' : '🌙'}</span>`;
   $('#themeBtn').setAttribute('aria-label', label);
   $('#themeBtn').title = label;
+  localizeRoot($('#themeBtn'));
   $('meta[name="theme-color"]').content = dark ? '#0f1712' : '#1f6f3f';
 }
 applyTheme(S.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
@@ -805,7 +1491,8 @@ async function openAdminPanel(period = 'daily') {
         ${reports.map(r => `<div class="card"><b>${esc(r.report_date)} (IST)</b>
           <div class="hint">New accounts: ${r.new_accounts} · New listings: ${r.new_listings}<br>
             Reservations: ${r.reservations} · Picked up: ${r.picked_up} · Cancelled: ${r.cancelled}</div>
-          <button class="btn ghost sm" data-report-download="${esc(r.report_date)}">Download daily CSV</button></div>`).join('') || '<p class="muted">No daily snapshots yet.</p>'}
+          <div class="row wrap"><button class="btn sm" data-report-pdf="${esc(r.report_date)}">Download daily PDF</button>
+            <button class="btn ghost sm" data-report-download="${esc(r.report_date)}">Download daily CSV</button></div></div>`).join('') || '<p class="muted">No daily snapshots yet.</p>'}
       </div>
       <h3>Safety and trust reports (${flags.filter(flag => flag.status === 'OPEN').length} open)</h3>
       <div class="admin-accounts">
@@ -829,6 +1516,12 @@ async function openAdminPanel(period = 'daily') {
     $$('[data-report-download]', b).forEach(btn => btn.onclick = () => {
       const report = reports.find(r => r.report_date === btn.dataset.reportDownload);
       if (report) downloadDailyReportCsv(report);
+    });
+    $$('[data-report-pdf]', b).forEach(btn => btn.onclick = async () => {
+      btn.disabled = true;
+      try { await downloadDailyReportPdf(btn.dataset.reportPdf); }
+      catch (error) { toast(error.message, true); }
+      finally { btn.disabled = false; }
     });
     $$('[data-resolve-flag]', b).forEach(btn => btn.onclick = async () => {
       try {
@@ -880,6 +1573,7 @@ async function render(silent = false) {
     if (seq !== renderSeq) return; // a newer render started
     if (silent && v.contains(document.activeElement) && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) { afterHook = null; return; } // never disturb typing
     if (typeof html === 'string') v.innerHTML = html;
+    localizeRoot(v);
     v.querySelectorAll('[data-after]').forEach(() => {});
     afterRender();
   } catch (err) { if (seq === renderSeq && !silent) v.innerHTML = `<p class="empty">⚠️ ${esc(err.message)}</p>`; }
@@ -948,8 +1642,9 @@ function listingCard(l, { mine = false, routeSelection = false } = {}) {
       <span class="badge ${l.is_veg ? 'veg' : 'nonveg'}">${l.is_veg ? '● Veg' : '● Non-veg'}</span>
       <span class="badge">${num(l.quantity_left)} ${esc(l.unit)} left</span>
       ${l.donor_rating_count ? `<button type="button" class="badge rating-badge" data-show-ratings="${esc(l.org_id)}" data-org-name="${esc(l.donor_name)}">⭐ ${l.donor_rating.toFixed(1)} ${esc(t('coordination'))} · ${l.donor_rating_count}</button>` : '<span class="badge">New donor</span>'}
-      ${l.match_score != null ? `<span class="badge match-badge">${esc(t('matchScore'))} · ${l.match_score}</span>` : ''}</div>
+      ${l.match_score != null ? `<span class="badge match-badge">${esc(t('matchScore'))} · ${l.match_score}/100</span>` : ''}</div>
     ${l.donor_rating_count ? `<p class="hint rating-details">${esc(t('foodAverage'))} ${l.food_condition_rating?.toFixed(1) ?? '—'}/5 · ${esc(t('accuracyAverage'))} ${l.listing_accuracy_rating?.toFixed(1) ?? '—'}/5</p>` : ''}
+      ${l.estimated_load_kg != null ? `<p class="hint">${esc(t('estimatedLoad'))}: ~${l.estimated_load_kg} kg; portions can be smaller than the full listing.</p>` : ''}
     ${l.match_reasons?.length ? `<p class="hint match-reasons">${l.match_reasons.map(esc).join(' · ')}</p>` : ''}
     ${l.description ? `<div class="small">${esc(l.description)}</div>` : ''}
     ${freshHTML(l)}
@@ -1203,7 +1898,19 @@ async function viewFind() {
     S.offlineCacheAge = Date.now() - cached.saved_at;
   }
   if (receiver && sortMode === 'match' && !S.offlineListings) {
-    const matches = await api(`/orgs/${encodeURIComponent(S.me.id)}/recommendations?radius_km=${encodeURIComponent(f.radius)}`);
+    const matchParams = new URLSearchParams({ radius_km: String(f.radius) });
+    if (S.loc) {
+      matchParams.set('lat', String(S.loc.lat));
+      matchParams.set('lng', String(S.loc.lng));
+    }
+    if (+S.matchPrefs.quantity > 0) {
+      matchParams.set('quantity', String(+S.matchPrefs.quantity));
+      matchParams.set('unit', S.matchPrefs.unit);
+    }
+    if (+S.matchPrefs.capacityKg > 0) {
+      matchParams.set('max_load_kg', String(+S.matchPrefs.capacityKg));
+    }
+    const matches = await api(`/orgs/${encodeURIComponent(S.me.id)}/recommendations?${matchParams}`);
     const matching = new Map(matches.map(item => [item.id, item]));
     list = list.map(item => matching.has(item.id) ? { ...item, ...matching.get(item.id) } : item)
       .sort((a, b) => (b.match_score ?? -1) - (a.match_score ?? -1)
@@ -1217,6 +1924,17 @@ async function viewFind() {
     });
     const sl = $('#setLoc', v); if (sl) sl.onclick = () => openLoc();
     $$('[data-reserve]', v).forEach(b => b.onclick = () => openReserve(list.find(x => x.id === b.dataset.reserve)));
+    const matchForm = $('#matchPreferences', v);
+    if (matchForm) matchForm.onsubmit = event => {
+      event.preventDefault();
+      S.matchPrefs = {
+        quantity: $('#matchQuantity', matchForm).value,
+        unit: $('#matchUnit', matchForm).value,
+        capacityKg: $('#matchCapacity', matchForm).value,
+      };
+      store.set('bc_match_prefs', S.matchPrefs);
+      render();
+    };
     $$('[data-report-listing]', v).forEach(button => button.onclick = () => {
       const listing = list.find(item => item.id === button.dataset.reportListing);
       if (listing) openReportForm('LISTING', listing.id, listing.title);
@@ -1252,6 +1970,16 @@ async function viewFind() {
       <label class="pill"><input type="checkbox" data-f="veg" ${f.veg ? 'checked' : ''} style="width:auto"> Veg only</label>
       <label class="pill"><input type="checkbox" data-f="free" ${f.free ? 'checked' : ''} style="width:auto"> Free only</label>
     </div>
+    ${receiver && sortMode === 'match' ? `<form id="matchPreferences" class="match-preferences card">
+      <h3>${esc(t('match'))}: tailor recommendations</h3>
+      <div class="match-preference-fields">
+        <div class="f"><label for="matchQuantity">${esc(t('requestedAmount'))}</label><input id="matchQuantity" type="number" min="0.1" max="100000" step="any" value="${esc(S.matchPrefs.quantity)}"></div>
+        <div class="f"><label for="matchUnit">${esc(t('matchUnit'))}</label><select id="matchUnit">${['kg', 'litres', 'plates', 'pieces'].map(unit => `<option ${unit === S.matchPrefs.unit ? 'selected' : ''}>${esc(unit)}</option>`).join('')}</select></div>
+        <div class="f"><label for="matchCapacity">${esc(t('pickupCapacity'))}</label><input id="matchCapacity" type="number" min="0.1" max="500" step="any" value="${esc(S.matchPrefs.capacityKg)}"></div>
+        <button class="btn sm" type="submit">${esc(t('applyMatch'))}</button>
+      </div>
+      <p class="hint">${esc(t('matchDisclosure'))}</p>
+    </form>` : ''}
     ${canPlanRoute ? `<div class="route-toolbar card"><div><b>Plan multiple pickups</b><div class="hint">Select up to eight locations; the route returns to your saved NGO address.</div></div><div class="row wrap"><span class="badge">${S.routeSelection.length}/8 selected</span><button class="btn ghost sm" id="clearRouteSelection" ${S.routeSelection.length ? '' : 'disabled'}>Clear</button><button class="btn sm" id="planRoute" ${S.routeSelection.length && !S.offlineListings ? '' : 'disabled'}>Optimize route</button></div></div>` : ''}
     <h2>${list.length ? `${list.length} listing${list.length > 1 ? 's' : ''}${S.loc ? ' near ' + esc(S.loc.label) : ''}` : 'Nothing here right now'}</h2>
     ${list.length ? `<div class="grid">${list.map(l => listingCard(l, { mine: S.me && l.org_id === S.me.id, routeSelection: canPlanRoute })).join('')}</div>`

@@ -20,7 +20,7 @@ from algorithms import merge_sort  # noqa: E402
 from db import SCHEMA, connect, init_db, parse_ts, utcnow  # noqa: E402
 from main import app  # noqa: E402
 import main as main_module  # noqa: E402
-from reporting import IST, generate_analytics, generate_daily_report  # noqa: E402
+from reporting import IST, daily_report_data, generate_analytics, generate_daily_report  # noqa: E402
 from routing import NoRoadRoute, optimize_order  # noqa: E402
 
 
@@ -638,6 +638,19 @@ def test_safety_screening_recommendations_notifications_ratings_and_impact(clien
     assert recommendations.status_code == 200
     assert recommendations.json()[0]["id"] == listing["id"]
     assert recommendations.json()[0]["match_reasons"]
+    tailored = client.get(
+        f"/api/orgs/{receiver}/recommendations",
+        params={"quantity": 4, "unit": "plates", "max_load_kg": 3},
+        headers=receiver_headers,
+    )
+    assert tailored.status_code == 200
+    assert tailored.json()[0]["estimated_load_kg"] == 2.0
+    assert "Enough listed for your requested amount" in tailored.json()[0]["match_reasons"]
+    assert "Estimated load fits your stated capacity" in tailored.json()[0]["match_reasons"]
+    assert client.get(
+        f"/api/orgs/{receiver}/recommendations",
+        params={"quantity": 4}, headers=receiver_headers,
+    ).status_code == 422
     assert client.get(
         f"/api/orgs/{donor}/recommendations", headers=donor_headers,
     ).status_code == 403
@@ -1023,6 +1036,10 @@ def test_admin_daily_reports_include_pickup_and_cancel_events(client, monkeypatc
         f"/api/orgs/{donor_id}/claims/{first['id']}/pickup", headers=donor_headers,
     )
     assert picked_up.status_code == 200
+    completed = client.post(
+        f"/api/orgs/{receiver_id}/claims/{first['id']}/complete", headers=receiver_headers,
+    )
+    assert completed.status_code == 200
 
     second = client.post(
         f"/api/listings/{listing['id']}/claims", params={"org_id": receiver_id},
@@ -1045,12 +1062,34 @@ def test_admin_daily_reports_include_pickup_and_cancel_events(client, monkeypatc
     monkeypatch.setenv("BHOJAN_ADMIN_USERNAME", "admin")
     monkeypatch.setenv("BHOJAN_ADMIN_PASSWORD", "admin-secret")
     assert client.get("/api/admin/reports").status_code == 401
+    assert client.get(f"/api/admin/reports/{report_date.isoformat()}/pdf").status_code == 401
     login = client.post("/api/admin/login", json={"username": "admin", "password": "admin-secret"})
     headers = {"X-Admin-Token": login.json()["token"]}
     reports = client.get("/api/admin/reports", headers=headers).json()
     by_date = {item["report_date"]: item for item in reports}
     assert by_date[report_date.isoformat()]["picked_up"] == 1
     assert by_date[report_date.isoformat()]["cancelled"] == 1
+    pdf_response = client.get(
+        f"/api/admin/reports/{report_date.isoformat()}/pdf", headers=headers,
+    )
+    assert pdf_response.status_code == 200
+    assert pdf_response.headers["content-type"] == "application/pdf"
+    assert pdf_response.content.startswith(b"%PDF-")
+    details = daily_report_data(report_date)
+    assert len(details["completed_pickups"]) == 1
+    pickup_detail = details["completed_pickups"][0]
+    assert (pickup_detail["food"], pickup_detail["unit"], pickup_detail["quantity"],
+            pickup_detail["donor"], pickup_detail["receiver"]) == (
+        "Dal / curry / sabzi", "plates", 1.0, "Report donor", "Report receiver",
+    )
+    assert details["rescued_quantity_by_unit"] == [{"unit": "plates", "quantity": 1.0}]
+    assert client.get(
+        "/api/admin/reports/not-a-date/pdf", headers=headers,
+    ).status_code == 422
+    future_date = (report_date + timedelta(days=1)).isoformat()
+    assert client.get(
+        f"/api/admin/reports/{future_date}/pdf", headers=headers,
+    ).status_code == 422
 
 
 def test_init_db_migrates_existing_database_for_reports_and_removes_otp_table(tmp_path, monkeypatch):
